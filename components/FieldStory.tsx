@@ -1,4 +1,4 @@
-import { motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
+import { motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
 import React, { useEffect, useRef } from "react";
 import { contours } from "./util";
 
@@ -154,18 +154,29 @@ function draw(ctx: CanvasRenderingContext2D, cw: number, ch: number, p: number, 
     ctx.stroke();
   }
 
-  // Far sites (final chapter)
+  // Far sites (final chapter). Fully revealed dots share one path, so most frames are a single fill.
   const reveal = seg(p, 0.8, 0.98);
   if (reveal > 0) {
-    FAR.forEach((d) => {
+    const step = cw < 900 ? 2 : 1;
+    const r = 4.5 * px;
+    ctx.fillStyle = PAL.field;
+    ctx.beginPath();
+    for (let i = 0; i < FAR.length; i += step) {
+      const d = FAR[i];
+      if (clamp((reveal - d.t * 0.8) * 5) < 1) continue;
+      ctx.moveTo(d.x + r, d.y);
+      ctx.arc(d.x, d.y, r, 0, Math.PI * 2);
+    }
+    ctx.fill();
+    for (let i = 0; i < FAR.length; i += step) {
+      const d = FAR[i];
       const a = clamp((reveal - d.t * 0.8) * 5);
-      if (a <= 0) return;
+      if (a <= 0 || a >= 1) continue;
       ctx.globalAlpha = a;
-      ctx.fillStyle = PAL.field;
       ctx.beginPath();
-      ctx.arc(d.x, d.y, 4.5 * px * (0.6 + a * 0.4), 0, Math.PI * 2);
+      ctx.arc(d.x, d.y, r * (0.6 + a * 0.4), 0, Math.PI * 2);
       ctx.fill();
-    });
+    }
     ctx.globalAlpha = 1;
   }
 
@@ -277,10 +288,15 @@ function useCanvas(progress: MotionValue<number>) {
     const c = ref.current;
     if (!c) return;
     const resize = () => {
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
-      c.width = Math.round(c.clientWidth * dpr);
-      c.height = Math.round(c.clientHeight * dpr);
-      schedule();
+      // Phones get a lighter buffer; the film is soft vector art and 1.5x still looks crisp.
+      const dpr = Math.min(c.clientWidth < 768 ? 1.5 : 2, window.devicePixelRatio || 1);
+      const w = Math.round(c.clientWidth * dpr);
+      const h = Math.round(c.clientHeight * dpr);
+      // Reallocating the canvas is expensive and clears it, so only do it on a real size change.
+      if (w === c.width && h === c.height) return;
+      c.width = w;
+      c.height = h;
+      render();
     };
     resize();
     const ro = new ResizeObserver(resize);
@@ -354,8 +370,12 @@ export function FieldStory() {
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
-  const canvas = useCanvas(scrollYProgress);
-  const bar = useTransform(scrollYProgress, [0, 1], [0, 1]);
+  // Touch scrolling arrives in uneven steps, so the playhead eases toward the scroll position
+  // instead of jumping to it. That keeps the film gliding on phones. Reduced motion skips it.
+  const smooth = useSpring(scrollYProgress, { stiffness: 260, damping: 42, mass: 0.6, restDelta: 0.0002 });
+  const play = reduce ? scrollYProgress : smooth;
+  const canvas = useCanvas(play);
+  const bar = useTransform(play, [0, 1], [0, 1]);
 
   return (
     <section ref={ref} className="story" style={{ height: "460vh" }} aria-label="How my field apps work, told as a scroll animation">
@@ -363,10 +383,10 @@ export function FieldStory() {
         <div className="story-frame">
           <canvas ref={canvas} className="story-canvas" />
           <div className="story-shade" />
-          <Hud progress={scrollYProgress} />
+          <Hud progress={play} />
           <div className="story-captions">
             {CHAPTERS.map((_, i) => (
-              <Caption key={i} i={i} progress={scrollYProgress} />
+              <Caption key={i} i={i} progress={play} />
             ))}
           </div>
           <div className="story-progress">
