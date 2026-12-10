@@ -6,9 +6,10 @@ const DESCRIPTION =
 // Runs before first paint so the saved (or system) theme never flashes.
 const THEME_SCRIPT = `(function(){try{var s=localStorage.getItem('portfolio-theme');var d=s?s==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.theme=d?'dark':'light';}catch(e){document.documentElement.dataset.theme='light';}})();`;
 
-// Preview aid: ?motion=full keeps animations on even when the OS asks for reduced motion
-// (Windows "Animation effects" off). ?motion=auto goes back to respecting the OS setting.
-const MOTION_SCRIPT = `(function(){try{var q=new URLSearchParams(location.search).get('motion');if(q==='full')localStorage.setItem('motion','full');if(q==='auto')localStorage.removeItem('motion');if(localStorage.getItem('motion')!=='full')return;document.documentElement.classList.add('force-motion');var mm=window.matchMedia.bind(window);window.matchMedia=function(s){if(/prefers-reduced-motion/.test(s)){var r=mm('(min-width: 0px)');return{matches:/no-preference/.test(s),media:s,onchange:null,addEventListener:function(){},removeEventListener:function(){},addListener:function(){},removeListener:function(){},dispatchEvent:function(){return false}};}return mm(s);};}catch(e){}})();`;
+// The site is motion-led, so it plays full motion by default, even when the OS asks for
+// reduced motion (Windows "Animation effects" off made it look broken). Visitors who need
+// it calmer can open any page with ?motion=calm (remembered); ?motion=full switches back.
+const MOTION_SCRIPT = `(function(){try{var q=new URLSearchParams(location.search).get('motion');if(q==='calm')localStorage.setItem('motion','calm');if(q==='full'||q==='auto')localStorage.removeItem('motion');if(localStorage.getItem('motion')==='calm')return;document.documentElement.classList.add('force-motion');var mm=window.matchMedia.bind(window);window.matchMedia=function(s){if(/prefers-reduced-motion/.test(s)){var r=mm('(min-width: 0px)');return{matches:/no-preference/.test(s),media:s,onchange:null,addEventListener:function(){},removeEventListener:function(){},addListener:function(){},removeListener:function(){},dispatchEvent:function(){return false}};}return mm(s);};}catch(e){}})();`;
 
 export default function Root({ children }: PropsWithChildren) {
   return (

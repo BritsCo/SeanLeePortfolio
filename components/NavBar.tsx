@@ -3,7 +3,7 @@ import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScro
 import React, { useEffect, useState } from "react";
 import { PROFILE } from "../constants/content";
 import { ArrowRight, GithubLogo, LinkedinLogo, Moon, Sun } from "./Icon";
-import { EASE } from "./motion";
+import { EASE, Roll } from "./motion";
 import { useTheme } from "./ThemeContext";
 import { A } from "./Transition";
 
@@ -65,7 +65,8 @@ export function NavBar() {
       >
         <div className="container nav-inner">
           <A href="/" className="nav-logo" aria-label="Sean-Lee Brits, home">
-            Sean-Lee Brits
+            <Roll>Sean-Lee Brits</Roll>
+            <span className="accent">.</span>
           </A>
           <nav className="nav-links" aria-label="Main" onPointerLeave={() => setHover(null)}>
             {NAV_ITEMS.map((item) => (

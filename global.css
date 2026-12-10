@@ -499,13 +499,11 @@ html.lenis body {
   font-weight: 800;
   font-stretch: 125%;
   letter-spacing: -0.03em;
-  transition: font-stretch 0.5s var(--ease), letter-spacing 0.5s var(--ease);
+  display: inline-flex;
+  align-items: baseline;
 }
-@media (hover: hover) {
-.nav-logo:hover {
-    font-stretch: 75%;
-    letter-spacing: 0.01em;
-  }
+.nav-logo .accent {
+  color: var(--accent);
 }
 .nav-links {
   display: flex;
