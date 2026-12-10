@@ -2,7 +2,7 @@ import { usePathname } from "expo-router";
 import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring } from "motion/react";
 import React, { useEffect, useState } from "react";
 import { PROFILE } from "../constants/content";
-import { List, Moon, Sun, X } from "./Icon";
+import { ArrowRight, GithubLogo, LinkedinLogo, Moon, Sun } from "./Icon";
 import { EASE } from "./motion";
 import { useTheme } from "./ThemeContext";
 import { A } from "./Transition";
@@ -33,8 +33,21 @@ export function NavBar() {
 
   useEffect(() => setMenuOpen(false), [pathname]);
   useEffect(() => {
-    if (menuOpen) window.__lenis?.stop();
-    else window.__lenis?.start();
+    if (!menuOpen) {
+      window.__lenis?.start();
+      return;
+    }
+    window.__lenis?.stop();
+    // Lock native (touch) scrolling too, and let Escape close the menu.
+    const html = document.documentElement;
+    const prev = html.style.overflow;
+    html.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenuOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      html.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+    };
   }, [menuOpen]);
 
   const isActive = (path: string) => pathname.startsWith(path === "/projects" ? "/project" : path);
@@ -46,6 +59,7 @@ export function NavBar() {
       <motion.header
         className="nav"
         data-scrolled={scrolled}
+        data-menu={menuOpen ? "open" : undefined}
         animate={{ y: hidden && !menuOpen ? "-100%" : "0%" }}
         transition={{ duration: reduce ? 0 : 0.5, ease: EASE }}
       >
@@ -88,8 +102,16 @@ export function NavBar() {
                 </motion.span>
               </AnimatePresence>
             </button>
-            <button type="button" className="icon-btn nav-menu-btn" aria-label="Open menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}>
-              <List size={20} />
+            <button
+              type="button"
+              className="burger"
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-menu"
+              onClick={() => setMenuOpen((o) => !o)}
+            >
+              <span aria-hidden />
+              <span aria-hidden />
             </button>
           </nav>
         </div>
@@ -99,43 +121,56 @@ export function NavBar() {
       <AnimatePresence>
         {menuOpen && (
           <motion.div
+            id="mobile-menu"
             className="menu"
             role="dialog"
             aria-modal="true"
             aria-label="Menu"
-            initial={{ clipPath: "inset(0 0 100% 0)" }}
-            animate={{ clipPath: "inset(0 0 0% 0)" }}
-            exit={{ clipPath: "inset(0 0 100% 0)" }}
-            transition={{ duration: 0.7, ease: [0.76, 0, 0.24, 1] }}
+            initial={reduce ? { opacity: 0 } : { clipPath: "inset(0 0 100% 0)" }}
+            animate={reduce ? { opacity: 1 } : { clipPath: "inset(0 0 0% 0)" }}
+            exit={reduce ? { opacity: 0 } : { clipPath: "inset(0 0 100% 0)" }}
+            transition={{ duration: reduce ? 0.2 : 0.6, ease: [0.76, 0, 0.24, 1] }}
           >
-            <button type="button" className="icon-btn menu-close" aria-label="Close menu" onClick={() => setMenuOpen(false)}>
-              <X size={20} />
-            </button>
-            <nav aria-label="Mobile">
-              {[{ label: "Home", path: "/" }, ...NAV_ITEMS].map((item, i) => (
-                <div key={item.path} style={{ overflow: "hidden" }}>
+            <nav aria-label="Mobile" className="menu-list">
+              {[{ label: "Home", path: "/" }, ...NAV_ITEMS].map((item, i) => {
+                const current = item.path === "/" ? pathname === "/" : isActive(item.path);
+                return (
                   <motion.div
-                    initial={{ y: "100%" }}
-                    animate={{ y: "0%" }}
-                    exit={{ y: "100%" }}
-                    transition={{ duration: 0.8, ease: EASE, delay: 0.15 + i * 0.06 }}
+                    key={item.path}
+                    className="menu-item"
+                    initial={reduce ? false : { opacity: 0, y: 28 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 12, transition: { duration: 0.2 } }}
+                    transition={{ duration: 0.6, ease: EASE, delay: 0.18 + i * 0.05 }}
                   >
-                    <A href={item.path} onClick={() => setMenuOpen(false)}>
-                      {item.label}
+                    <A href={item.path} aria-current={current ? "page" : undefined} onClick={() => setMenuOpen(false)}>
+                      <span>{item.label}</span>
+                      <ArrowRight className="menu-arrow" />
                     </A>
                   </motion.div>
-                </div>
-              ))}
+                );
+              })}
             </nav>
-            <div className="menu-foot">
-              <a href={`mailto:${PROFILE.email}`}>Email</a>
-              <a href={PROFILE.github} target="_blank" rel="noopener noreferrer">
-                GitHub
+            <motion.div
+              className="menu-foot"
+              initial={reduce ? false : { opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, transition: { duration: 0.15 } }}
+              transition={{ duration: 0.6, ease: EASE, delay: 0.4 }}
+            >
+              <p className="menu-foot-q">Have an app idea?</p>
+              <a className="menu-email" href={`mailto:${PROFILE.email}`}>
+                {PROFILE.email}
               </a>
-              <a href={PROFILE.linkedin} target="_blank" rel="noopener noreferrer">
-                LinkedIn
-              </a>
-            </div>
+              <div className="menu-social">
+                <a className="icon-btn" href={PROFILE.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+                  <GithubLogo size={19} />
+                </a>
+                <a className="icon-btn" href={PROFILE.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+                  <LinkedinLogo size={19} />
+                </a>
+              </div>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>

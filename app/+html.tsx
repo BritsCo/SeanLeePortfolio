@@ -1,7 +1,7 @@
 import type { PropsWithChildren } from "react";
 
 const DESCRIPTION =
-  "Sean-Lee Brits is a software developer in South Africa who builds offline-first Android apps, sync engines and GIS tools for field teams.";
+  "Sean-Lee Brits is a software developer in South Africa who builds mobile apps, web tools and the APIs behind them, from first idea to production.";
 
 // Runs before first paint so the saved (or system) theme never flashes.
 const THEME_SCRIPT = `(function(){try{var s=localStorage.getItem('portfolio-theme');var d=s?s==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.theme=d?'dark':'light';}catch(e){document.documentElement.dataset.theme='light';}})();`;

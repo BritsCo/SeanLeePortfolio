@@ -20,7 +20,7 @@ export function Footer() {
       <div className="container">
         {!onContact && (
           <div className="footer-cta">
-            <SplitText as="h2" className="footer-q" text="Have a project that has to work offline?" />
+            <SplitText as="h2" className="footer-q" text="Have an app idea? Let's build it." />
             <a className="footer-email" href={`mailto:${PROFILE.email}`}>
               {PROFILE.email}
               <span className="u" />

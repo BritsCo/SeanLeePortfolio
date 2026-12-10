@@ -2,7 +2,7 @@ import { motion, useReducedMotion, useScroll, useTransform } from "motion/react"
 import React, { useRef } from "react";
 import { FieldStory } from "../components/FieldStory";
 import { GitHubRepos } from "../components/GitHubRepos";
-import { ArrowRight, ArrowUpRight, ArrowsClockwise, EnvelopeSimple, MapPin, MapTrifold, Plugs, WifiSlash } from "../components/Icon";
+import { ArrowRight, ArrowUpRight, DeviceMobile, EnvelopeSimple, Layout, MapPin, MapTrifold, Plugs } from "../components/Icon";
 import { KineticName } from "../components/KineticName";
 import { CountUp, EASE, Magnetic, Marquee, Reveal, Roll, ScrollWords, SplitText, spotlight } from "../components/motion";
 import { PORTRAIT, Profile } from "../components/Profile";
@@ -20,7 +20,7 @@ const HERO_CONTOURS = contours([
 ]);
 const BENTO_CONTOURS = contours([{ cx: 200, cy: 200, rings: 9, step: 20, seed: 1.3 }]);
 
-const CAP_ICONS = { offline: WifiSlash, sync: ArrowsClockwise, gis: MapTrifold, api: Plugs } as const;
+const CAP_ICONS = { mobile: DeviceMobile, web: Layout, api: Plugs, gis: MapTrifold } as const;
 const CAP_LAYOUT = ["bento-cell wide ink", "bento-cell", "bento-cell", "bento-cell wide"];
 
 const TECH = [
@@ -78,7 +78,7 @@ function Hero() {
           <SplitText
             as="p"
             className="t-lead hero-sub"
-            text="Software developer building offline-first Android apps, sync engines and GIS tools for field teams."
+            text="Software developer turning ideas into mobile apps, web tools and the backends that run them."
             onMount
             delay={1.55}
             stagger={0.02}
@@ -132,15 +132,15 @@ function Manifesto() {
   const stats = [
     { value: "2,000+", label: "Government sites audited with apps I built" },
     { value: "4,000+", label: "Community schemes captured" },
-    { value: "20+", label: "Offline-first apps shipped" },
+    { value: "20+", label: "Production apps shipped" },
     { value: "488", label: "Schools audited across Gauteng" },
   ];
   return (
     <section className="section container">
       <ScrollWords
         className="manifesto"
-        text={`Most software assumes a connection. Mine assumes the opposite. Every record is saved on the device first and synced when the signal comes back, so no one loses a day of fieldwork. I've built software this way for ${yearsExperience()} years.`}
-        highlight={["opposite", "device", "synced"]}
+        text={`Good software works where people actually use it: on a phone at a remote site, in a browser at the office, or on a server nobody sees. For ${yearsExperience()} years I've built apps that hold up in the real world, and I'm always looking for the next idea to build.`}
+        highlight={["works", "real", "idea"]}
       />
       <div className="stats">
         {stats.map((s, i) => (

@@ -1,7 +1,7 @@
 export const PROFILE = {
   name: "Sean-Lee Brits",
   role: "Software developer",
-  headline: "Software Developer building offline-first Android apps, sync engines and GIS tools for field teams",
+  headline: "Software Developer building mobile apps, web tools and the backends behind them",
   location: "Klerksdorp, South Africa",
   email: "seanleebrits@gmail.com",
   phone: "060 750 7896",
@@ -20,28 +20,28 @@ export function yearsExperience() {
 
 export const CAPABILITIES = [
   {
-    icon: "offline",
-    title: "Offline-first mobile",
-    text: "Android apps that stay fully usable with no signal, so field teams never lose work or wait on a network.",
-    stack: ["Java", "Kotlin", "React Native"],
+    icon: "mobile",
+    title: "Mobile apps",
+    text: "Android and React Native apps people rely on every day, built to keep working even when the signal drops.",
+    stack: ["Kotlin", "Java", "React Native"],
   },
   {
-    icon: "sync",
-    title: "Sync engines",
-    text: "Synchronisation between local SQLite stores and the cloud that gets data back safely once a device reconnects.",
-    stack: ["SQLite", "Sync queues", "REST"],
-  },
-  {
-    icon: "gis",
-    title: "GIS and location",
-    text: "Maps, site boundaries, geofencing and cached map tiles for audits that happen at real places.",
-    stack: ["GIS", "Geofencing", "Tile caching"],
+    icon: "web",
+    title: "Web apps",
+    text: "Fast, responsive sites and web apps, from marketing pages to internal tools and dashboards.",
+    stack: ["React", "TypeScript", "Angular"],
   },
   {
     icon: "api",
-    title: "APIs and reporting",
-    text: "REST APIs that receive field data and power real-time reporting for the people who need the results.",
+    title: "APIs and data",
+    text: "REST APIs, databases and sync that move data between devices, servers and the people who report on it.",
     stack: ["Node.js", "C# and .NET", "Spring Boot"],
+  },
+  {
+    icon: "gis",
+    title: "Maps and location",
+    text: "Maps, boundaries and geofencing for apps that need to know where things are.",
+    stack: ["GIS", "Geofencing", "SQLite"],
   },
 ] as const;
 

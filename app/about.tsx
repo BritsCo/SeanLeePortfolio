@@ -27,7 +27,7 @@ export default function About() {
   const facts = [
     { icon: MapPin, label: "Based in", value: PROFILE.location },
     { icon: Clock, label: "Experience", value: `${yearsExperience()} years` },
-    { icon: Crosshair, label: "Focus", value: "Offline-first mobile, sync and GIS" },
+    { icon: Crosshair, label: "Focus", value: "Mobile, web and APIs" },
     { icon: Briefcase, label: "Currently", value: "Software Developer at Skydroids" },
   ];
 
@@ -43,14 +43,14 @@ export default function About() {
             <SplitText
               as="p"
               className="t-lead"
-              text="I'm a software developer in Klerksdorp. Most of what I build is used by people standing on a site somewhere, not sitting at a desk."
+              text="I'm a software developer in Klerksdorp. I build mobile apps, web tools and the systems behind them, and I care most about software that works for the people using it."
               onMount
               delay={1.1}
               stagger={0.02}
             />
             <Reveal delay={1.3}>
               <p className="t-body">
-                {`For ${yearsExperience()} years I've built offline-first Android apps for audit teams working at thousands of government sites, where a lost record isn't acceptable and a signal is never guaranteed.`}
+                {`For ${yearsExperience()} years most of my work has been Android apps for audit teams at thousands of government sites, where a lost record isn't acceptable and a signal is never guaranteed. That taught me to build things that don't break.`}
               </p>
             </Reveal>
             <Reveal delay={1.4}>
@@ -61,8 +61,8 @@ export default function About() {
             </Reveal>
             <Reveal delay={1.5}>
               <p className="t-body">
-                I like understanding things from first principles, which is why I wrote a database from scratch in Kotlin. Right now I'm also
-                building React Native apps for dynamic form creation and data collection.
+                I like understanding things from first principles, which is why I wrote a database from scratch in Kotlin. I also build React
+                Native apps, websites and internal tools, and I'm keen to take on new kinds of projects.
               </p>
             </Reveal>
           </div>

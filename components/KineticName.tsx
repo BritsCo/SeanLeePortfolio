@@ -18,25 +18,25 @@ export function KineticName({ lines, delay = 1.05, className = "kinetic" }: { li
     if (!el || reduce || !window.matchMedia("(pointer: fine)").matches) return;
     const chars = Array.from(el.querySelectorAll<HTMLSpanElement>("[data-c]"));
     const cur = chars.map(() => ({ w: BASE_W, g: BASE_G }));
-    let centers: { x: number; y: number }[] = [];
     let px = -1e4;
     let py = -1e4;
     let raf = 0;
     let idle = true;
 
-    const measure = () => {
-      centers = chars.map((c) => {
-        const r = c.getBoundingClientRect();
-        return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-      });
-    };
-
     const tick = () => {
       let moving = false;
-      const radius = Math.max(220, window.innerWidth * 0.2);
+      // Measure fresh every frame: the name moves with scroll parallax and letters change width,
+      // so cached positions drift away from the glyphs. Only react while the pointer is over the name.
+      const box = el.getBoundingClientRect();
+      const inside = px >= box.left - 16 && px <= box.right + 16 && py >= box.top - 8 && py <= box.bottom + 8;
+      const rects = chars.map((c) => c.getBoundingClientRect());
+      const radius = Math.max(180, window.innerWidth * 0.14);
       chars.forEach((c, i) => {
-        const p = centers[i];
-        const d = p ? Math.hypot(px - p.x, (py - p.y) * 1.4) : 1e4;
+        const r = rects[i];
+        // Horizontal distance to the letter, plus how far the pointer is outside the letter's own
+        // line (weighted so the other line barely reacts).
+        const dy = Math.max(0, Math.abs(py - (r.top + r.height / 2)) - r.height / 2);
+        const d = inside ? Math.hypot(px - (r.left + r.width / 2), dy * 3) : 1e4;
         const f = Math.max(0, 1 - d / radius);
         const e = f * f * (3 - 2 * f);
         const tw = BASE_W - e * 60;
@@ -54,7 +54,6 @@ export function KineticName({ lines, delay = 1.05, className = "kinetic" }: { li
     };
 
     const kick = () => {
-      if (idle) measure();
       idle = false;
       if (!raf) raf = requestAnimationFrame(tick);
     };
@@ -69,16 +68,15 @@ export function KineticName({ lines, delay = 1.05, className = "kinetic" }: { li
     };
     const onScroll = () => {
       if (idle) return;
-      px = py = -1e4;
       kick();
     };
 
-    // Wait for the entrance animation to finish before taking over the axes.
+    // Wait for the last letter's entrance animation to finish before taking over the axes.
     const start = setTimeout(() => {
       window.addEventListener("pointermove", onMove, { passive: true });
       document.documentElement.addEventListener("pointerleave", onLeave);
       window.addEventListener("wheel", onScroll, { passive: true });
-    }, (delay + 1.6) * 1000);
+    }, (delay + chars.length * 0.042 + 1.3) * 1000);
 
     return () => {
       clearTimeout(start);

@@ -39,7 +39,7 @@ function ContactForm() {
         <label htmlFor="cf-msg">Message</label>
         <textarea id="cf-msg" value={message} onChange={(e) => setMessage(e.target.value)} aria-invalid={!!error.message} aria-describedby="cf-msg-help cf-msg-err" />
         <span id="cf-msg-help" className="field-help">
-          The role, the team, or what needs to work offline.
+          The idea, the role or the problem you want solved.
         </span>
         {error.message && (
           <span id="cf-msg-err" className="field-error">
@@ -80,7 +80,7 @@ export default function Contact() {
         <div className="page-intro">
           <Reveal delay={1.1}>
             <p className="t-lead">
-              I'm open to full-time roles, contracts and freelance work, especially mobile apps that have to work offline.
+              I'm open to full-time roles, contracts and freelance work. Mobile, web or backend, if you have an idea, I'd like to hear it.
             </p>
           </Reveal>
           <Reveal delay={1.2}>

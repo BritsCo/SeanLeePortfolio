@@ -93,6 +93,16 @@ export default function Projects() {
                       {p.status}
                     </span>
                   </span>
+                  {(p.screenshots?.[0] ?? p.cover) && (
+                    <span className="row-thumb" aria-hidden style={{ background: p.coverBg ?? "var(--phone)" }}>
+                      <img
+                        src={uri(p.screenshots?.[0] ?? p.cover)}
+                        alt=""
+                        loading="lazy"
+                        style={{ objectFit: !p.screenshots?.length && p.coverFit === "contain" ? "contain" : "cover" }}
+                      />
+                    </span>
+                  )}
                 </A>
               </motion.div>
             ))}

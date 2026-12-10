@@ -56,6 +56,18 @@ function PhonePan({ project, onOpen }: { project: Project; onOpen: (i: number) =
 
   return (
     <section ref={ref} className="pan" style={{ height: pan ? `calc(100dvh + ${distance}px)` : undefined }}>
+      {!desktop && (
+        <div className="container pan-head">
+          <h2 className="t-h3">In the field</h2>
+          <p className="t-small">{`${shots.length} screens from the app. Swipe through, tap one to enlarge it.`}</p>
+          {project.note && (
+            <p className="note">
+              <Info size={20} />
+              <span>{project.note}</span>
+            </p>
+          )}
+        </div>
+      )}
       <div className="pan-sticky">
         <motion.div ref={track} className="pan-track" style={{ x }}>
           <div className="pan-intro">
@@ -130,6 +142,17 @@ function Lightbox({ images, index, onChange }: { images: any[]; index: number | 
               exit={{ opacity: 0, scale: 0.96 }}
               transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
               onClick={(e) => e.stopPropagation()}
+              // Swipe left or right to move between screenshots on touch screens.
+              drag="x"
+              dragConstraints={{ left: 0, right: 0 }}
+              dragElastic={0.5}
+              onDragEnd={(_, info) => {
+                const swipe = info.offset.x + info.velocity.x * 0.2;
+                if (swipe < -80 && index < images.length - 1) onChange(index + 1);
+                else if (swipe > 80 && index > 0) onChange(index - 1);
+              }}
+              style={{ touchAction: "pan-y" }}
+              draggable={false}
             />
           </AnimatePresence>
           <div className="lightbox-bar" onClick={(e) => e.stopPropagation()}>
