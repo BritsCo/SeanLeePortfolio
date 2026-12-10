@@ -24,6 +24,10 @@ export default function Root({ children }: PropsWithChildren) {
         <title>Sean-Lee Brits, software developer</title>
         <meta name="description" content={DESCRIPTION} />
         <meta name="theme-color" content="#eceee8" />
+        <link rel="icon" href="/favicon.ico" sizes="48x48" />
+        <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+        <link rel="manifest" href="/site.webmanifest" />
         <meta property="og:type" content="website" />
         <meta property="og:title" content="Sean-Lee Brits, software developer" />
         <meta property="og:description" content={DESCRIPTION} />
