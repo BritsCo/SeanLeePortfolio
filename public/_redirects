@@ -1,1 +1,2 @@
-/* /index.html 200
+# Static export: every route has its own HTML file (about.html, projects.html, ...).
+# Netlify serves /about from about.html and unknown paths from 404.html, so no rewrites are needed.

@@ -188,6 +188,14 @@ export default function ProjectDetail() {
   const params = useLocalSearchParams<{ id?: string; title?: string }>();
   const project = getProject(params.id ?? (params.title ? LEGACY_IDS[params.title] : undefined));
   const [lightbox, setLightbox] = useState<number | null>(null);
+  // The static HTML is built without a query string, so render the project only once
+  // the browser has read ?id=. This keeps server and client markup identical.
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
+
+  if (!ready) {
+    return <section className="container page-head" style={{ minHeight: "100dvh" }} aria-busy="true" />;
+  }
 
   if (!project) {
     return (
