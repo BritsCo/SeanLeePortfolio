@@ -92,7 +92,7 @@ export default function Contact() {
         </div>
 
         <Reveal delay={1.3} y={40}>
-          <div style={{ marginTop: "clamp(56px, 7vw, 110px)" }}>
+          <div className="email-fit" style={{ marginTop: "clamp(56px, 7vw, 110px)" }}>
             <a className="email-big" href={`mailto:${PROFILE.email}`}>
               {PROFILE.email}
             </a>

@@ -2986,3 +2986,24 @@ a.repo:hover {
     grid-row: 1 / span 2;
   }
 }
+
+/* Big email addresses (footer and contact page) always sit on one line. The text is about
+   12.1x as wide as its font size, so the size follows the width available (cqi = 1% of the
+   container) with a little room spare, capped at the old desktop size. */
+.footer-cta,
+.email-fit {
+  container-type: inline-size;
+}
+.footer-email,
+.email-big {
+  white-space: nowrap;
+  word-break: normal;
+  overflow-wrap: normal;
+  letter-spacing: -0.045em;
+}
+.footer-email {
+  font-size: min(104px, 7.8cqi);
+}
+.email-big {
+  font-size: min(108px, 7.8cqi);
+}
