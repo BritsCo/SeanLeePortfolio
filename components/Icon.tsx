@@ -1,0 +1,43 @@
+// Phosphor icons, imported one file at a time so the bundle only carries what the site uses.
+// The SSR builds are context-free, which keeps static rendering simple. One weight family:
+// "regular" for UI, "duotone" for the larger illustrative icons.
+export { ArrowLeft } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
+export { ArrowRight } from "@phosphor-icons/react/dist/ssr/ArrowRight";
+export { ArrowUp } from "@phosphor-icons/react/dist/ssr/ArrowUp";
+export { ArrowUpRight } from "@phosphor-icons/react/dist/ssr/ArrowUpRight";
+export { ArrowsClockwise } from "@phosphor-icons/react/dist/ssr/ArrowsClockwise";
+export { Briefcase } from "@phosphor-icons/react/dist/ssr/Briefcase";
+export { CaretLeft } from "@phosphor-icons/react/dist/ssr/CaretLeft";
+export { CaretRight } from "@phosphor-icons/react/dist/ssr/CaretRight";
+export { CellSignalSlash } from "@phosphor-icons/react/dist/ssr/CellSignalSlash";
+export { Certificate } from "@phosphor-icons/react/dist/ssr/Certificate";
+export { Check } from "@phosphor-icons/react/dist/ssr/Check";
+export { CheckCircle } from "@phosphor-icons/react/dist/ssr/CheckCircle";
+export { Clock } from "@phosphor-icons/react/dist/ssr/Clock";
+export { Cloud } from "@phosphor-icons/react/dist/ssr/Cloud";
+export { Code } from "@phosphor-icons/react/dist/ssr/Code";
+export { Copy } from "@phosphor-icons/react/dist/ssr/Copy";
+export { Crosshair } from "@phosphor-icons/react/dist/ssr/Crosshair";
+export { Database } from "@phosphor-icons/react/dist/ssr/Database";
+export { DeviceMobile } from "@phosphor-icons/react/dist/ssr/DeviceMobile";
+export { EnvelopeSimple } from "@phosphor-icons/react/dist/ssr/EnvelopeSimple";
+export { GitBranch } from "@phosphor-icons/react/dist/ssr/GitBranch";
+export { GithubLogo } from "@phosphor-icons/react/dist/ssr/GithubLogo";
+export { GraduationCap } from "@phosphor-icons/react/dist/ssr/GraduationCap";
+export { Info } from "@phosphor-icons/react/dist/ssr/Info";
+export { Layout } from "@phosphor-icons/react/dist/ssr/Layout";
+export { LinkedinLogo } from "@phosphor-icons/react/dist/ssr/LinkedinLogo";
+export { List } from "@phosphor-icons/react/dist/ssr/List";
+export { LockSimple } from "@phosphor-icons/react/dist/ssr/LockSimple";
+export { MapPin } from "@phosphor-icons/react/dist/ssr/MapPin";
+export { MapTrifold } from "@phosphor-icons/react/dist/ssr/MapTrifold";
+export { Moon } from "@phosphor-icons/react/dist/ssr/Moon";
+export { PaperPlaneTilt } from "@phosphor-icons/react/dist/ssr/PaperPlaneTilt";
+export { Phone } from "@phosphor-icons/react/dist/ssr/Phone";
+export { Plugs } from "@phosphor-icons/react/dist/ssr/Plugs";
+export { Star } from "@phosphor-icons/react/dist/ssr/Star";
+export { Sun } from "@phosphor-icons/react/dist/ssr/Sun";
+export { Terminal } from "@phosphor-icons/react/dist/ssr/Terminal";
+export { Toolbox } from "@phosphor-icons/react/dist/ssr/Toolbox";
+export { WifiSlash } from "@phosphor-icons/react/dist/ssr/WifiSlash";
+export { X } from "@phosphor-icons/react/dist/ssr/X";

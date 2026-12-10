@@ -1,270 +1,359 @@
-import { Feather } from "@expo/vector-icons";
-import { useLocalSearchParams, useRouter } from "expo-router";
-import React from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
-import { BrowserFrame, PhoneGallery } from "../components/Gallery";
-import { Page } from "../components/Page";
-import { ProjectCover } from "../components/ProjectCard";
-import { useTheme } from "../components/ThemeContext";
+import { useLocalSearchParams } from "expo-router";
+import Head from "expo-router/head";
+import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import React, { useEffect, useRef, useState } from "react";
 import {
-  Button,
-  Card,
-  Container,
-  Eyebrow,
-  Reveal,
-  TRANSITION,
-  Tag,
-  Type,
-  openUrl,
-  useLayout,
-  webStyle,
-} from "../components/ui";
-import { LEGACY_IDS, PROJECTS, getProject } from "../constants/projects";
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  Briefcase,
+  CaretLeft,
+  CaretRight,
+  CheckCircle,
+  Code,
+  Crosshair,
+  DeviceMobile,
+  GithubLogo,
+  Info,
+  Layout,
+  LockSimple,
+  Toolbox,
+  X,
+} from "../components/Icon";
+import { CountUp, Magnetic, Reveal, Roll, SplitText } from "../components/motion";
+import { A } from "../components/Transition";
+import { uri } from "../components/util";
+import { LEGACY_IDS, PROJECTS, getProject, type Project } from "../constants/projects";
+
+/** Vertical scroll drives a horizontal pan through the screenshots (desktop). */
+function PhonePan({ project, onOpen }: { project: Project; onOpen: (i: number) => void }) {
+  const ref = useRef<HTMLElement>(null);
+  const track = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
+  const [distance, setDistance] = useState(0);
+  const [desktop, setDesktop] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 900px)");
+    const measure = () => {
+      setDesktop(mq.matches);
+      if (track.current) setDistance(Math.max(0, track.current.scrollWidth - window.innerWidth));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    if (track.current) ro.observe(track.current);
+    window.addEventListener("resize", measure);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, []);
+
+  const pan = desktop && !reduce;
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
+  const x = useTransform(scrollYProgress, [0, 1], [0, pan ? -distance : 0]);
+  const shots = project.screenshots ?? [];
+
+  return (
+    <section ref={ref} className="pan" style={{ height: pan ? `calc(100dvh + ${distance}px)` : undefined }}>
+      <div className="pan-sticky">
+        <motion.div ref={track} className="pan-track" style={{ x }}>
+          <div className="pan-intro">
+            <h2 className="t-h3">In the field</h2>
+            <p className="t-small" style={{ marginTop: 12 }}>
+              {`${shots.length} screens from the app. Select one to enlarge it.`}
+            </p>
+            {project.note && (
+              <p className="note" style={{ marginTop: 20 }}>
+                <Info size={20} />
+                <span>{project.note}</span>
+              </p>
+            )}
+          </div>
+          {shots.map((s, i) => (
+            <motion.button
+              key={i}
+              type="button"
+              className="pan-phone"
+              onClick={() => onOpen(i)}
+              aria-label={`Enlarge screenshot ${i + 1} of ${shots.length}`}
+              initial={reduce ? false : { opacity: 0, y: 80, rotate: i % 2 ? 4 : -4 }}
+              whileInView={{ opacity: 1, y: 0, rotate: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 1, ease: [0.16, 1, 0.3, 1], delay: (i % 4) * 0.06 }}
+            >
+              <img src={uri(s)} alt="" loading="lazy" />
+            </motion.button>
+          ))}
+        </motion.div>
+      </div>
+    </section>
+  );
+}
+
+function Lightbox({ images, index, onChange }: { images: any[]; index: number | null; onChange: (i: number | null) => void }) {
+  useEffect(() => {
+    if (index === null) return;
+    window.__lenis?.stop();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onChange(null);
+      if (e.key === "ArrowRight") onChange(Math.min(images.length - 1, index + 1));
+      if (e.key === "ArrowLeft") onChange(Math.max(0, index - 1));
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.__lenis?.start();
+    };
+  }, [index, images.length, onChange]);
+
+  return (
+    <AnimatePresence>
+      {index !== null && (
+        <motion.div
+          className="lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Screenshot viewer"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          onClick={() => onChange(null)}
+        >
+          <AnimatePresence mode="wait">
+            <motion.img
+              key={index}
+              src={uri(images[index])}
+              alt={`Screenshot ${index + 1} of ${images.length}`}
+              initial={{ opacity: 0, scale: 0.92, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96 }}
+              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+              onClick={(e) => e.stopPropagation()}
+            />
+          </AnimatePresence>
+          <div className="lightbox-bar" onClick={(e) => e.stopPropagation()}>
+            <button type="button" className="icon-btn" aria-label="Previous" disabled={index === 0} onClick={() => onChange(index - 1)}>
+              <CaretLeft />
+            </button>
+            <span className="t-label">{`${index + 1} of ${images.length}`}</span>
+            <button type="button" className="icon-btn" aria-label="Next" disabled={index === images.length - 1} onClick={() => onChange(index + 1)}>
+              <CaretRight />
+            </button>
+            <button type="button" className="icon-btn" aria-label="Close" onClick={() => onChange(null)}>
+              <X />
+            </button>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+function Hero({ project }: { project: Project }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const y = useTransform(scrollYProgress, [0, 1], reduce ? [0, 0] : [80, -80]);
+  const live = project.links?.find((l) => l.kind === "live");
+  const contain = project.coverFit === "contain";
+  return (
+    <div ref={ref} className="container" style={{ marginTop: "clamp(56px, 7vw, 110px)" }}>
+      <Reveal y={80}>
+        {contain ? (
+          <div className="browser" style={{ background: project.coverBg ?? "var(--surface)", display: "grid", placeItems: "center", padding: "clamp(24px, 5vw, 72px)" }}>
+            <motion.img src={uri(project.cover)} alt={`${project.title} preview`} style={{ y, maxHeight: 420, width: "auto" }} />
+          </div>
+        ) : (
+          <div className="browser">
+            <div className="browser-bar">
+              <span style={{ display: "flex", gap: 6 }}>
+                <i />
+                <i />
+                <i />
+              </span>
+              {live ? live.url.replace(/^https?:\/\//, "").replace(/\/$/, "") : project.title}
+            </div>
+            <div className="browser-img">
+              <motion.img src={uri(project.cover)} alt={`${project.title} homepage`} style={{ y }} />
+            </div>
+          </div>
+        )}
+      </Reveal>
+    </div>
+  );
+}
 
 export default function ProjectDetail() {
-  const { colors } = useTheme();
-  const router = useRouter();
-  const { isMobile, isDesktop } = useLayout();
   const params = useLocalSearchParams<{ id?: string; title?: string }>();
   const project = getProject(params.id ?? (params.title ? LEGACY_IDS[params.title] : undefined));
+  const [lightbox, setLightbox] = useState<number | null>(null);
 
   if (!project) {
     return (
-      <Page title="Project not found">
-        <Container style={{ paddingVertical: 140, alignItems: "center", gap: 20 }}>
-          <Text style={[Type.display, { color: colors.text, fontSize: 32 }]}>Project not found</Text>
-          <Button label="Back to projects" iconLeft="arrow-left" variant="secondary" onPress={() => router.push("/projects")} />
-        </Container>
-      </Page>
+      <section className="container page-head" style={{ minHeight: "70dvh" }}>
+        <SplitText as="h1" className="t-h2" text="This project doesn't exist." onMount delay={0.9} />
+        <p className="t-body" style={{ marginTop: 24 }}>
+          The link may be out of date. Every project is listed on the work page.
+        </p>
+        <div style={{ marginTop: 32 }}>
+          <A href="/projects" className="btn">
+            <Roll>See my work</Roll>
+            <ArrowRight className="icon icon-arrow" />
+          </A>
+        </div>
+      </section>
     );
   }
 
   const index = PROJECTS.indexOf(project);
   const next = PROJECTS[(index + 1) % PROJECTS.length];
-  const h2 = [Type.heading, styles.h2, { color: colors.text }];
-  const para = [Type.body, styles.para, { color: colors.textSecondary }];
+  const facts = [
+    { icon: Crosshair, label: "Status", value: project.status },
+    ...(project.organisation ? [{ icon: Briefcase, label: "Built for", value: project.organisation }] : []),
+    { icon: Code, label: "My role", value: project.role },
+    { icon: DeviceMobile, label: "Platform", value: project.platform },
+  ];
 
   return (
-    <Page title={project.title}>
-      <Container style={{ paddingTop: isMobile ? 32 : 56 }}>
-        <Pressable onPress={() => router.push("/projects")} style={styles.back}>
-          {(state: any) => (
-            <>
-              <Feather name="arrow-left" size={15} color={state.hovered ? colors.text : colors.textSecondary} />
-              <Text style={[Type.body, { color: state.hovered ? colors.text : colors.textSecondary, fontSize: 14 }]}>
-                All projects
-              </Text>
-            </>
-          )}
-        </Pressable>
+    <React.Fragment key={project.id}>
+      <Head>
+        <title>{`${project.title} | Sean-Lee Brits`}</title>
+      </Head>
 
-        {/* Header */}
-        <Reveal style={{ gap: 18, marginTop: 32 }}>
-          <View style={styles.eyebrowRow}>
-            <Eyebrow>{project.category}</Eyebrow>
-            <Text style={[Type.mono, { color: colors.textMuted, fontSize: 12 }]}>/</Text>
-            <Eyebrow color={colors.textMuted}>{project.status}</Eyebrow>
-          </View>
-          <Text style={[Type.display, styles.h1, { color: colors.text }, isMobile && { fontSize: 40, lineHeight: 46 }]}>
-            {project.title}
-          </Text>
-          <Text style={[Type.body, styles.tagline, { color: colors.textSecondary }, isMobile && { fontSize: 18, lineHeight: 28 }]}>
-            {project.tagline}
-          </Text>
-
-          <View style={styles.actions}>
+      <section className="container page-head">
+        <Reveal delay={0.9} y={12}>
+          <A href="/projects" className="link">
+            <ArrowLeft className="icon" /> All work
+          </A>
+        </Reveal>
+        <div style={{ marginTop: "clamp(28px, 4vw, 56px)" }}>
+          <Reveal delay={0.95} y={12}>
+            <p className="t-label muted" style={{ fontSize: 16 }}>
+              {project.category}
+            </p>
+          </Reveal>
+          <SplitText as="h1" className="page-title" text={project.title} onMount delay={1} stagger={0.08} />
+        </div>
+        <div className="page-intro">
+          <SplitText as="p" className="t-lead" text={project.tagline} onMount delay={1.2} stagger={0.03} />
+          <Reveal delay={1.35} className="hero-ctas" y={16}>
             {project.links?.map((l) => (
-              <Button
-                key={l.url}
-                label={l.label}
-                iconLeft={l.kind === "github" ? "github" : undefined}
-                icon="arrow-up-right"
-                variant={l.kind === "live" ? "primary" : "secondary"}
-                onPress={() => openUrl(l.url)}
-              />
+              <Magnetic key={l.url}>
+                <a className={l.kind === "live" ? "btn" : "btn btn-ghost"} href={l.url} target="_blank" rel="noopener noreferrer">
+                  {l.kind === "github" ? <GithubLogo className="icon" /> : <Layout className="icon" />}
+                  <Roll>{l.kind === "github" ? "View source" : "Visit live site"}</Roll>
+                  <ArrowUpRight className="icon icon-arrow" />
+                </a>
+              </Magnetic>
             ))}
             {project.confidential && (
-              <View style={[styles.confidential, { borderColor: colors.border, backgroundColor: colors.surface }]}>
-                <Feather name="lock" size={13} color={colors.textSecondary} />
-                <Text style={[Type.body, { color: colors.textSecondary, fontSize: 13.5 }]}>
-                  Confidential client work · source not public
-                </Text>
-              </View>
+              <span className="status">
+                <LockSimple size={16} />
+                Source code is confidential
+              </span>
             )}
-          </View>
+          </Reveal>
+        </div>
+
+        <div className="facts">
+          {facts.map((f, i) => (
+            <Reveal key={f.label} className="fact" delay={1.3 + i * 0.06} y={20}>
+              <span className="fact-label">
+                <f.icon size={17} />
+                {f.label}
+              </span>
+              <span className="fact-value">{f.value}</span>
+            </Reveal>
+          ))}
+          {(project.metrics ?? []).map((m, i) => (
+            <Reveal key={m.label} className="fact metric" delay={1.5 + i * 0.06} y={20}>
+              <CountUp className="fact-value" value={m.value} />
+              <span className="fact-label">{m.label}</span>
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
+      {project.screenshots?.length ? (
+        <div style={{ marginTop: "clamp(40px, 6vw, 80px)" }}>
+          <PhonePan project={project} onOpen={setLightbox} />
+          <Lightbox images={project.screenshots} index={lightbox} onChange={setLightbox} />
+        </div>
+      ) : project.cover ? (
+        <Hero project={project} />
+      ) : null}
+
+      <section className="container section">
+        <Reveal className="detail-grid">
+          <h2>Overview</h2>
+          <div style={{ display: "grid", gap: 18 }}>
+            {project.overview.map((o) => (
+              <p key={o} className="t-body" style={{ fontSize: 18 }}>
+                {o}
+              </p>
+            ))}
+          </div>
         </Reveal>
 
-        {/* Key facts */}
-        <View style={[styles.facts, { borderColor: colors.border }]}>
-          {[
-            ...(project.metrics ?? []).map((m) => ({ label: m.label, value: m.value, big: true })),
-            { label: "Role", value: project.role, big: false },
-            { label: "Platform", value: project.platform, big: false },
-            ...(project.organisation ? [{ label: "For", value: project.organisation, big: false }] : []),
-          ].map((f) => (
-            <View key={f.label} style={[styles.fact, { minWidth: isMobile ? "45%" : 160 }]}>
-              <Text style={[Type.mono, { color: colors.textMuted, fontSize: 11, letterSpacing: 1 }]}>
-                {f.label.toUpperCase()}
-              </Text>
-              <Text
-                style={[
-                  f.big ? Type.display : Type.body,
-                  { color: colors.text, fontSize: f.big ? 28 : 15, fontWeight: f.big ? "700" : "500", letterSpacing: f.big ? -0.8 : 0 },
-                ]}
-              >
-                {f.value}
-              </Text>
-            </View>
-          ))}
-        </View>
-      </Container>
+        {project.challenge && (
+          <Reveal className="detail-grid">
+            <h2>The challenge</h2>
+            <p className="t-lead" style={{ maxWidth: "34ch" }}>
+              {project.challenge}
+            </p>
+          </Reveal>
+        )}
 
-      {/* Visuals */}
-      <Container style={{ marginTop: 48 }}>
-        {project.screenshots?.length ? (
-          <View style={[styles.galleryWrap, { backgroundColor: colors.backgroundAlt, borderColor: colors.border }, isMobile && { padding: 16 }]}>
-            <PhoneGallery images={project.screenshots} />
-          </View>
-        ) : project.cover && project.coverFit !== "contain" ? (
-          <BrowserFrame image={project.cover} url={project.links?.find((l) => l.kind === "live")?.url} />
-        ) : project.cover ? (
-          <View style={{ borderRadius: 18, overflow: "hidden", borderWidth: 1, borderColor: colors.border }}>
-            <ProjectCover project={project} height={isMobile ? 280 : 420} />
-          </View>
-        ) : null}
-      </Container>
+        <Reveal className="detail-grid">
+          <h2>What I built</h2>
+          <div>
+            <ul className="built">
+              {project.built.map((b, i) => (
+                <Reveal key={b} as="li" delay={(i % 2) * 0.08} y={24}>
+                  <CheckCircle size={22} weight="fill" />
+                  <span>{b}</span>
+                </Reveal>
+              ))}
+            </ul>
+            {project.note && !project.screenshots?.length && (
+              <p className="note">
+                <Info size={20} />
+                <span>{project.note}</span>
+              </p>
+            )}
+          </div>
+        </Reveal>
 
-      {/* Body */}
-      <Container style={[styles.body, isDesktop && { flexDirection: "row", gap: 64 }]}>
-        <View style={{ flex: isDesktop ? 1 : undefined, gap: 48 }}>
-          <View style={styles.block}>
-            <Text style={h2}>Overview</Text>
-            {project.overview.map((o) => (
-              <Text key={o} style={para}>
-                {o}
-              </Text>
+        <Reveal className="detail-grid">
+          <h2>
+            <Toolbox size={22} />
+            Stack
+          </h2>
+          <div className="bento-chips" style={{ marginTop: 0 }}>
+            {project.stack.map((s) => (
+              <span key={s} className="chip">
+                {s}
+              </span>
             ))}
-          </View>
+          </div>
+        </Reveal>
+      </section>
 
-          {project.challenge && (
-            <View style={styles.block}>
-              <Text style={h2}>The challenge</Text>
-              <Text style={para}>{project.challenge}</Text>
-            </View>
-          )}
-
-          <View style={styles.block}>
-            <Text style={h2}>What I built</Text>
-            <View style={{ gap: 12, marginTop: 4 }}>
-              {project.built.map((b) => (
-                <View key={b} style={styles.bullet}>
-                  <View style={[styles.check, { backgroundColor: colors.accentSoft }]}>
-                    <Feather name="check" size={12} color={colors.accent} />
-                  </View>
-                  <Text style={[Type.body, { flex: 1, color: colors.textSecondary, fontSize: 16, lineHeight: 26 }]}>{b}</Text>
-                </View>
-              ))}
-            </View>
-          </View>
-
-          {project.note && (
-            <View style={[styles.note, { borderLeftColor: colors.accent, backgroundColor: colors.surface }]}>
-              <Feather name="info" size={15} color={colors.accent} style={{ marginTop: 3 }} />
-              <Text style={[Type.body, { flex: 1, color: colors.textSecondary, fontSize: 14.5, lineHeight: 23 }]}>
-                {project.note}
-              </Text>
-            </View>
-          )}
-        </View>
-
-        <View style={{ width: isDesktop ? 320 : "100%" }}>
-          <Card style={[{ gap: 16 }, webStyle({ position: "sticky", top: 96 })]}>
-            <Text style={[Type.mono, { color: colors.textMuted, fontSize: 11, letterSpacing: 1 }]}>TECH STACK</Text>
-            <View style={styles.tags}>
-              {project.stack.map((t) => (
-                <Tag key={t} label={t} accent />
-              ))}
-            </View>
-            <View style={[styles.divider, { backgroundColor: colors.border }]} />
-            <Text style={[Type.body, { color: colors.textSecondary, fontSize: 14, lineHeight: 22 }]}>
-              Want to know more about how this was built?
-            </Text>
-            <Button label="Ask me about it" variant="secondary" icon="arrow-right" onPress={() => router.push("/contact")} />
-          </Card>
-        </View>
-      </Container>
-
-      {/* Next project */}
-      <Container style={{ marginTop: 96 }}>
-        <Pressable
-          onPress={() => router.push(`/project?id=${next.id}` as any)}
-          style={(state: any) => [
-            styles.next,
-            webStyle(TRANSITION),
-            { borderColor: state.hovered ? colors.accentBorder : colors.border, backgroundColor: colors.surface },
-          ]}
-        >
-          {(state: any) => (
-            <>
-              <View style={{ flex: 1, gap: 8 }}>
-                <Text style={[Type.mono, { color: colors.textMuted, fontSize: 12, letterSpacing: 1 }]}>NEXT PROJECT</Text>
-                <Text style={[Type.display, { color: colors.text, fontSize: isMobile ? 26 : 34, letterSpacing: -1 }]}>
-                  {next.title}
-                </Text>
-                <Text style={[Type.body, { color: colors.textSecondary, fontSize: 15 }]}>{next.tagline}</Text>
-              </View>
-              <View style={[webStyle(TRANSITION), { transform: [{ translateX: state.hovered ? 6 : 0 }] }]}>
-                <Feather name="arrow-right" size={28} color={state.hovered ? colors.accent : colors.textSecondary} />
-              </View>
-            </>
-          )}
-        </Pressable>
-      </Container>
-    </Page>
+      <section className="container section">
+        <A href={`/project?id=${next.id}`} className="next" aria-label={`Next project: ${next.title}`}>
+          <span className="t-label muted" style={{ fontSize: 16 }}>
+            Next project
+          </span>
+          <span className="next-title">
+            {next.title}
+            <ArrowRight />
+          </span>
+          <span className="t-small" style={{ fontSize: 17, display: "block", marginTop: 16 }}>
+            {next.tagline}
+          </span>
+        </A>
+      </section>
+    </React.Fragment>
   );
 }
-
-const styles = StyleSheet.create({
-  back: { flexDirection: "row", alignItems: "center", gap: 8, alignSelf: "flex-start" },
-  eyebrowRow: { flexDirection: "row", alignItems: "center", gap: 10 },
-  h1: { fontSize: 64, lineHeight: 68, letterSpacing: -2 },
-  tagline: { fontSize: 22, lineHeight: 32, maxWidth: 720 },
-  actions: { flexDirection: "row", flexWrap: "wrap", gap: 10, alignItems: "center", marginTop: 6 },
-  confidential: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: 10,
-    borderWidth: 1,
-  },
-  facts: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 28,
-    marginTop: 40,
-    paddingVertical: 28,
-    borderTopWidth: 1,
-    borderBottomWidth: 1,
-  },
-  fact: { gap: 6 },
-  galleryWrap: { borderRadius: 20, borderWidth: 1, padding: 28 },
-  body: { marginTop: 72, gap: 48 },
-  block: { gap: 14 },
-  h2: { fontSize: 26, letterSpacing: -0.6 },
-  para: { fontSize: 17, lineHeight: 29 },
-  bullet: { flexDirection: "row", gap: 14 },
-  check: { width: 22, height: 22, borderRadius: 11, alignItems: "center", justifyContent: "center", marginTop: 2 },
-  note: { flexDirection: "row", gap: 12, padding: 18, borderLeftWidth: 3, borderRadius: 10 },
-  tags: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
-  divider: { height: 1 },
-  next: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 20,
-    padding: 32,
-    borderRadius: 20,
-    borderWidth: 1,
-  },
-});

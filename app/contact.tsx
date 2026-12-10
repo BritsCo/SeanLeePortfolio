@@ -1,187 +1,189 @@
-import { Feather } from "@expo/vector-icons";
+import Head from "expo-router/head";
 import React, { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
-import { Page } from "../components/Page";
-import { useTheme } from "../components/ThemeContext";
-import {
-  Button,
-  Container,
-  Eyebrow,
-  Grid,
-  IconName,
-  Reveal,
-  StatusDot,
-  TRANSITION,
-  Type,
-  copyToClipboard,
-  openUrl,
-  useLayout,
-  webStyle,
-} from "../components/ui";
+import { ArrowUpRight, Check, Copy, EnvelopeSimple, GithubLogo, LinkedinLogo, MapPin, PaperPlaneTilt, Phone } from "../components/Icon";
+import { KineticName } from "../components/KineticName";
+import { Magnetic, Reveal, Roll } from "../components/motion";
 import { PROFILE } from "../constants/content";
+import { useCopy } from "../components/util";
 
-const CHANNELS: { icon: IconName; label: string; value: string; url?: string; copy?: string }[] = [
-  { icon: "linkedin", label: "LinkedIn", value: PROFILE.linkedinHandle, url: PROFILE.linkedin },
-  { icon: "github", label: "GitHub", value: PROFILE.githubHandle, url: PROFILE.github },
-  { icon: "phone", label: "Phone", value: PROFILE.phone, url: `tel:${PROFILE.phoneIntl}`, copy: PROFILE.phone },
-  { icon: "map-pin", label: "Location", value: "Klerksdorp, South Africa" },
-];
+/** Composes an email in the visitor's own mail app. No third-party form service or key needed. */
+function ContactForm() {
+  const [name, setName] = useState("");
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState<{ name?: string; message?: string }>({});
 
-export default function Contact() {
-  const { colors } = useTheme();
-  const { isMobile } = useLayout();
-  const [copied, setCopied] = useState<string | null>(null);
-
-  const copy = async (key: string, text: string) => {
-    if (await copyToClipboard(text)) {
-      setCopied(key);
-      setTimeout(() => setCopied(null), 1800);
-    }
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const next: typeof error = {};
+    if (!name.trim()) next.name = "Add your name so I know who to reply to.";
+    if (message.trim().length < 10) next.message = "Add a sentence or two about the role or project.";
+    setError(next);
+    if (Object.keys(next).length) return;
+    const subject = encodeURIComponent(`Hello from ${name.trim()}`);
+    const body = encodeURIComponent(message.trim());
+    window.location.href = `mailto:${PROFILE.email}?subject=${subject}&body=${body}`;
   };
 
   return (
-    <Page title="Contact">
-      <Container style={{ paddingTop: isMobile ? 48 : 88, maxWidth: 880 }}>
-        <Reveal style={{ gap: 18 }}>
-          <Eyebrow>Contact</Eyebrow>
-          <Text style={[Type.display, styles.h1, { color: colors.text }, isMobile && { fontSize: 40, lineHeight: 46 }]}>
-            {`Let's build something that works.`}
-          </Text>
-          <Text style={[Type.body, styles.lead, { color: colors.textSecondary }]}>
-            {`I'm open to full-time roles, contract work and freelance projects. Whether it's a mobile app that has to work offline, a web platform or an API, I'd like to hear about it.`}
-          </Text>
-          <View style={[styles.pill, { borderColor: colors.border, backgroundColor: colors.surface }]}>
-            <StatusDot color={colors.success} />
-            <Text style={[Type.body, { color: colors.textSecondary, fontSize: 13, fontWeight: "500" }]}>
-              Available for new opportunities
-            </Text>
-          </View>
-        </Reveal>
-
-        {/* Primary: email */}
-        <Reveal delay={150}>
-          <View
-            style={[
-              styles.emailCard,
-              { borderColor: colors.accentBorder, backgroundColor: colors.accentSoft },
-              isMobile && { padding: 24 },
-            ]}
-          >
-            <View style={{ gap: 8, flexShrink: 1 }}>
-              <Text style={[Type.mono, { color: colors.accent, fontSize: 12, letterSpacing: 1.2 }]}>
-                BEST WAY TO REACH ME
-              </Text>
-              <Text
-                style={[Type.display, { color: colors.text, fontSize: isMobile ? 22 : 32, letterSpacing: -0.8 }]}
-                selectable
-              >
-                {PROFILE.email}
-              </Text>
-            </View>
-            <View style={styles.row}>
-              <Button label="Send an email" iconLeft="mail" size="lg" onPress={() => openUrl(`mailto:${PROFILE.email}`)} />
-              <Button
-                label={copied === "email" ? "Copied" : "Copy"}
-                iconLeft={copied === "email" ? "check" : "copy"}
-                variant="secondary"
-                size="lg"
-                onPress={() => copy("email", PROFILE.email)}
-              />
-            </View>
-          </View>
-        </Reveal>
-
-        <View style={{ marginTop: 16 }}>
-          <Grid columns={isMobile ? 1 : 2} gap={16}>
-            {CHANNELS.map((c) => (
-              <Pressable
-                key={c.label}
-                disabled={!c.url}
-                onPress={() => c.url && openUrl(c.url)}
-                style={(state: any) => [
-                  styles.channel,
-                  webStyle(TRANSITION),
-                  {
-                    backgroundColor: state.hovered ? colors.surfaceHover : colors.surface,
-                    borderColor: state.hovered ? colors.borderStrong : colors.border,
-                  },
-                  !c.url && webStyle({ cursor: "default" }),
-                ]}
-              >
-                {(state: any) => (
-                  <>
-                    <View style={[styles.channelIcon, { backgroundColor: colors.backgroundAlt, borderColor: colors.border }]}>
-                      <Feather name={c.icon} size={17} color={colors.accent} />
-                    </View>
-                    <View style={{ flex: 1 }}>
-                      <Text style={[Type.mono, { color: colors.textMuted, fontSize: 11, letterSpacing: 1 }]}>
-                        {c.label.toUpperCase()}
-                      </Text>
-                      <Text style={[Type.body, { color: colors.text, fontSize: 15, fontWeight: "500", marginTop: 3 }]}>
-                        {copied === c.label ? "Copied to clipboard" : c.value}
-                      </Text>
-                    </View>
-                    {c.copy ? (
-                      <Pressable
-                        onPress={(e) => {
-                          e.stopPropagation();
-                          copy(c.label, c.copy!);
-                        }}
-                        accessibilityLabel={`Copy ${c.label}`}
-                        hitSlop={8}
-                      >
-                        <Feather name={copied === c.label ? "check" : "copy"} size={16} color={colors.textSecondary} />
-                      </Pressable>
-                    ) : c.url ? (
-                      <Feather name="arrow-up-right" size={17} color={state.hovered ? colors.accent : colors.textMuted} />
-                    ) : null}
-                  </>
-                )}
-              </Pressable>
-            ))}
-          </Grid>
-        </View>
-      </Container>
-    </Page>
+    <form className="form" onSubmit={submit} noValidate>
+      <div className="field">
+        <label htmlFor="cf-name">Your name</label>
+        <input id="cf-name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" aria-invalid={!!error.name} aria-describedby="cf-name-err" />
+        {error.name && (
+          <span id="cf-name-err" className="field-error">
+            {error.name}
+          </span>
+        )}
+      </div>
+      <div className="field">
+        <label htmlFor="cf-msg">Message</label>
+        <textarea id="cf-msg" value={message} onChange={(e) => setMessage(e.target.value)} aria-invalid={!!error.message} aria-describedby="cf-msg-help cf-msg-err" />
+        <span id="cf-msg-help" className="field-help">
+          The role, the team, or what needs to work offline.
+        </span>
+        {error.message && (
+          <span id="cf-msg-err" className="field-error">
+            {error.message}
+          </span>
+        )}
+      </div>
+      <div>
+        <Magnetic>
+          <button type="submit" className="btn">
+            <Roll>Write the email</Roll>
+            <PaperPlaneTilt className="icon" />
+          </button>
+        </Magnetic>
+        <p className="field-help" style={{ marginTop: 12 }}>
+          Opens your mail app with the message filled in.
+        </p>
+      </div>
+    </form>
   );
 }
 
-const styles = StyleSheet.create({
-  h1: { fontSize: 56, lineHeight: 62, letterSpacing: -1.8 },
-  lead: { fontSize: 17, lineHeight: 28, maxWidth: 640 },
-  pill: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    alignSelf: "flex-start",
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 999,
-    borderWidth: 1,
-  },
-  emailCard: {
-    marginTop: 48,
-    padding: 36,
-    borderWidth: 1,
-    borderRadius: 20,
-    gap: 24,
-  },
-  row: { flexDirection: "row", gap: 10, flexWrap: "wrap" },
-  channel: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 14,
-    padding: 18,
-    borderRadius: 14,
-    borderWidth: 1,
-  },
-  channelIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 10,
-    borderWidth: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-});
+export default function Contact() {
+  const { copied, copy } = useCopy();
+  const channels = [
+    { icon: LinkedinLogo, label: "LinkedIn", value: PROFILE.linkedinHandle, href: PROFILE.linkedin },
+    { icon: GithubLogo, label: "GitHub", value: PROFILE.githubHandle, href: PROFILE.github },
+    { icon: Phone, label: "Phone", value: PROFILE.phone, copyValue: PROFILE.phoneIntl },
+  ];
+
+  return (
+    <>
+      <Head>
+        <title>Contact | Sean-Lee Brits</title>
+      </Head>
+      <section className="container page-head">
+        <KineticName lines={["Contact"]} className="page-title" delay={0.9} />
+        <div className="page-intro">
+          <Reveal delay={1.1}>
+            <p className="t-lead">
+              I'm open to full-time roles, contracts and freelance work, especially mobile apps that have to work offline.
+            </p>
+          </Reveal>
+          <Reveal delay={1.2}>
+            <span className="status">
+              <span className="status-dot" aria-hidden />
+              Open to new roles
+            </span>
+          </Reveal>
+        </div>
+
+        <Reveal delay={1.3} y={40}>
+          <div style={{ marginTop: "clamp(56px, 7vw, 110px)" }}>
+            <a className="email-big" href={`mailto:${PROFILE.email}`}>
+              {PROFILE.email}
+            </a>
+            <div className="footer-actions">
+              <Magnetic>
+                <a className="btn" href={`mailto:${PROFILE.email}`}>
+                  <EnvelopeSimple className="icon" />
+                  <Roll>Email me</Roll>
+                </a>
+              </Magnetic>
+              <button type="button" className="btn btn-ghost" onClick={() => copy("email", PROFILE.email)}>
+                {copied === "email" ? <Check className="icon" /> : <Copy className="icon" />}
+                <span aria-live="polite">{copied === "email" ? "Copied" : "Copy address"}</span>
+              </button>
+            </div>
+          </div>
+        </Reveal>
+      </section>
+
+      <section className="section container contact-grid">
+        <div>
+          <h2 className="t-h3" style={{ marginBottom: 24 }}>
+            Elsewhere
+          </h2>
+          <div className="channels">
+            {channels.map((c, i) => {
+              const inner = (
+                <>
+                  <span className="channel-icon">
+                    <c.icon />
+                  </span>
+                  <span>
+                    <span className="channel-label" style={{ display: "block" }}>
+                      {c.label}
+                    </span>
+                    <span className="channel-value">{c.value}</span>
+                  </span>
+                  <span className="channel-action">
+                    {c.href ? (
+                      <>
+                        Open <ArrowUpRight className="icon-arrow-ne" />
+                      </>
+                    ) : copied === c.label ? (
+                      <>
+                        Copied <Check />
+                      </>
+                    ) : (
+                      <>
+                        Copy <Copy />
+                      </>
+                    )}
+                  </span>
+                </>
+              );
+              return (
+                <Reveal key={c.label} delay={i * 0.06} y={20}>
+                  {c.href ? (
+                    <a className="channel" href={c.href} target="_blank" rel="noopener noreferrer">
+                      {inner}
+                    </a>
+                  ) : (
+                    <button type="button" className="channel" onClick={() => copy(c.label, c.copyValue ?? c.value)} aria-label={`Copy phone number ${c.value}`}>
+                      {inner}
+                    </button>
+                  )}
+                </Reveal>
+              );
+            })}
+            <Reveal delay={0.2} y={20}>
+              <div className="channel">
+                <span className="channel-icon">
+                  <MapPin />
+                </span>
+                <span>
+                  <span className="channel-label" style={{ display: "block" }}>
+                    Based in
+                  </span>
+                  <span className="channel-value">{PROFILE.location}</span>
+                </span>
+                <span />
+              </div>
+            </Reveal>
+          </div>
+        </div>
+        <Reveal y={50}>
+          <h2 className="t-h3" style={{ marginBottom: 24 }}>
+            Send a message
+          </h2>
+          <ContactForm />
+        </Reveal>
+      </section>
+    </>
+  );
+}

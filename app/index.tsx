@@ -1,281 +1,256 @@
-import { Feather } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
-import React from "react";
-import { StyleSheet, Text, View } from "react-native";
-import { CodeCard } from "../components/CodeCard";
-import { Page } from "../components/Page";
-import { ProjectCard } from "../components/ProjectCard";
-import { useTheme } from "../components/ThemeContext";
-import {
-  Button,
-  Card,
-  Container,
-  Eyebrow,
-  Grid,
-  IconButton,
-  IconName,
-  Reveal,
-  SectionHeader,
-  StatusDot,
-  Type,
-  openUrl,
-  useLayout,
-  webStyle,
-} from "../components/ui";
-import { CAPABILITIES, EXPERIENCE, PROFILE, STATS } from "../constants/content";
+import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import React, { useRef } from "react";
+import { FieldStory } from "../components/FieldStory";
+import { GitHubRepos } from "../components/GitHubRepos";
+import { ArrowRight, ArrowUpRight, ArrowsClockwise, EnvelopeSimple, MapPin, MapTrifold, Plugs, WifiSlash } from "../components/Icon";
+import { KineticName } from "../components/KineticName";
+import { CountUp, EASE, Magnetic, Marquee, Reveal, Roll, ScrollWords, SplitText, spotlight } from "../components/motion";
+import { PORTRAIT, Profile } from "../components/Profile";
+import { Timeline } from "../components/Timeline";
+import { A } from "../components/Transition";
+import { contours, uri } from "../components/util";
+import { WorkStack } from "../components/WorkStack";
+import { CAPABILITIES, PROFILE, yearsExperience } from "../constants/content";
 import { PROJECTS } from "../constants/projects";
 
-export default function Home() {
-  const { colors } = useTheme();
-  const router = useRouter();
-  const { isMobile, isDesktop } = useLayout();
-  const featured = PROJECTS.filter((p) => p.featured);
+const HERO_CONTOURS = contours([
+  { cx: 520, cy: 300, rings: 14, step: 26, seed: 0.4 },
+  { cx: 880, cy: 560, rings: 7, step: 24, seed: 2.2 },
+  { cx: 160, cy: 120, rings: 6, step: 28, seed: 4.1 },
+]);
+const BENTO_CONTOURS = contours([{ cx: 200, cy: 200, rings: 9, step: 20, seed: 1.3 }]);
+
+const CAP_ICONS = { offline: WifiSlash, sync: ArrowsClockwise, gis: MapTrifold, api: Plugs } as const;
+const CAP_LAYOUT = ["bento-cell wide ink", "bento-cell", "bento-cell", "bento-cell wide"];
+
+const TECH = [
+  { name: "Android", slug: "android" },
+  { name: "Kotlin", slug: "kotlin" },
+  { name: "Java", slug: "openjdk" },
+  { name: "React Native", slug: "react" },
+  { name: "TypeScript", slug: "typescript" },
+  { name: "Node.js", slug: "nodedotjs" },
+  { name: ".NET", slug: "dotnet" },
+  { name: "Spring Boot", slug: "springboot" },
+  { name: "SQLite", slug: "sqlite" },
+  { name: "Expo", slug: "expo" },
+  { name: "Angular", slug: "angular" },
+  { name: "Git", slug: "git" },
+];
+
+const photo = uri(PORTRAIT);
+
+function Hero() {
+  const ref = useRef<HTMLElement>(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
+  const copyY = useTransform(scrollYProgress, [0, 1], reduce ? [0, 0] : [0, -120]);
+  const photoY = useTransform(scrollYProgress, [0, 1], reduce ? ["0%", "0%"] : ["0%", "12%"]);
+  const bgY = useTransform(scrollYProgress, [0, 1], reduce ? [0, 0] : [0, 200]);
+  const fade = useTransform(scrollYProgress, [0, 0.75], [1, 0]);
 
   return (
-    <Page>
-      {/* ── Hero ─────────────────────────────────────────── */}
-      <View style={styles.heroWrap}>
-        <View
-          style={[styles.glow, { backgroundColor: colors.accentGlow }, webStyle({ filter: "blur(120px)" })]}
-          pointerEvents="none"
-        />
-        <Container style={[styles.hero, isDesktop ? styles.heroRow : null, { paddingTop: isMobile ? 48 : 96 }]}>
-          <Reveal style={{ flex: isDesktop ? 1.1 : undefined, gap: 26 }}>
-            <View style={[styles.pill, { borderColor: colors.border, backgroundColor: colors.surface }]}>
-              <StatusDot color={colors.success} />
-              <Text style={[Type.body, styles.pillText, { color: colors.textSecondary }]}>
-                Open to new opportunities
-              </Text>
-            </View>
+    <section ref={ref} className="hero">
+      <motion.div className="hero-bg" style={{ y: bgY }} aria-hidden>
+        <svg viewBox="0 0 1100 800">
+          {HERO_CONTOURS.map((c, i) => (
+            <motion.path
+              key={i}
+              d={c.d}
+              className={c.major ? "major" : undefined}
+              initial={reduce ? false : { pathLength: 0, opacity: 0 }}
+              animate={{ pathLength: 1, opacity: 1 }}
+              transition={{ duration: 2.4, ease: [0.55, 0.08, 0.25, 1], delay: 0.9 + (14 - c.i) * 0.05 }}
+            />
+          ))}
+        </svg>
+      </motion.div>
 
-            <View style={{ gap: 16 }}>
-              <Eyebrow>{`${PROFILE.name} — ${PROFILE.role}`}</Eyebrow>
-              <Text
-                style={[
-                  Type.display,
-                  styles.h1,
-                  { color: colors.text },
-                  isMobile && { fontSize: 40, lineHeight: 46, letterSpacing: -1.2 },
-                ]}
-              >
-                I build software that keeps working{" "}
-                <Text style={{ color: colors.accent }}>when the signal drops.</Text>
-              </Text>
-              <Text style={[Type.body, styles.lead, { color: colors.textSecondary }]}>
-                Offline-first mobile apps, sync engines and GIS tooling, shipped to field teams auditing{" "}
-                <Text style={{ color: colors.text, fontWeight: "600" }}>2,000+ government sites</Text> and{" "}
-                <Text style={{ color: colors.text, fontWeight: "600" }}>4,000+ schemes</Text> across South Africa.
-              </Text>
-            </View>
-
-            <View style={styles.ctaRow}>
-              <Button label="View my work" icon="arrow-right" size="lg" onPress={() => router.push("/projects")} />
-              <Button label="Get in touch" variant="secondary" size="lg" onPress={() => router.push("/contact")} />
-            </View>
-
-            <View style={styles.socialRow}>
-              <IconButton icon="github" label="GitHub" onPress={() => openUrl(PROFILE.github)} />
-              <IconButton icon="linkedin" label="LinkedIn" onPress={() => openUrl(PROFILE.linkedin)} />
-              <IconButton icon="mail" label="Email" onPress={() => openUrl(`mailto:${PROFILE.email}`)} />
-              <View style={styles.location}>
-                <Feather name="map-pin" size={14} color={colors.textMuted} />
-                <Text style={[Type.body, { color: colors.textMuted, fontSize: 13.5 }]}>
-                  Klerksdorp, South Africa
-                </Text>
-              </View>
-            </View>
+      <div className="container hero-split">
+        <motion.div style={{ y: copyY, opacity: fade }}>
+          <Reveal className="hero-top" delay={1.5} y={16}>
+            <span className="status">
+              <span className="status-dot" aria-hidden />
+              Open to new roles
+            </span>
           </Reveal>
-
-          <Reveal delay={200} style={{ flex: isDesktop ? 1 : undefined, marginTop: isDesktop ? 0 : 20 }}>
-            <CodeCard />
+          <KineticName lines={["Sean-Lee", "Brits"]} />
+          <SplitText
+            as="p"
+            className="t-lead hero-sub"
+            text="Software developer building offline-first Android apps, sync engines and GIS tools for field teams."
+            onMount
+            delay={1.55}
+            stagger={0.02}
+          />
+          <Reveal className="hero-ctas" delay={1.8} y={20}>
+            <Magnetic>
+              <A href="/projects" className="btn">
+                <Roll>See my work</Roll>
+                <ArrowRight className="icon icon-arrow" />
+              </A>
+            </Magnetic>
+            <a href={`mailto:${PROFILE.email}`} className="btn btn-ghost">
+              <EnvelopeSimple className="icon" />
+              <Roll>Email me</Roll>
+            </a>
           </Reveal>
-        </Container>
-      </View>
+        </motion.div>
 
-      {/* ── Stats ────────────────────────────────────────── */}
-      <Container style={{ marginTop: isMobile ? 56 : 96 }}>
-        <Reveal delay={300}>
-          <View style={[styles.stats, { borderColor: colors.border, backgroundColor: colors.surface }]}>
-            {STATS.map((s, i) => (
-              <View
-                key={s.label}
-                style={[
-                  styles.stat,
-                  { width: isMobile ? "50%" : "25%", borderColor: colors.border },
-                  !isMobile && i > 0 && { borderLeftWidth: 1 },
-                  isMobile && i % 2 === 1 && { borderLeftWidth: 1 },
-                  isMobile && i > 1 && { borderTopWidth: 1 },
-                ]}
-              >
-                <Text style={[Type.display, styles.statValue, { color: colors.text }, isMobile && { fontSize: 30 }]}>
-                  {s.value}
-                </Text>
-                <Text style={[Type.body, styles.statLabel, { color: colors.textSecondary }]}>{s.label}</Text>
-              </View>
-            ))}
-          </View>
-        </Reveal>
-      </Container>
-
-      {/* ── Selected work ────────────────────────────────── */}
-      <Container style={styles.section}>
-        <SectionHeader
-          eyebrow="01 · Selected work"
-          title="Production systems, not just side projects."
-          description="Most of my work runs in the field for government and enterprise clients. Source code is confidential, so each case study explains the problem, the approach and what I built."
-          action={<Button label="All projects" variant="secondary" icon="arrow-right" onPress={() => router.push("/projects")} />}
-        />
-        <Grid columns={isMobile ? 1 : 2} gap={24}>
-          {featured.map((p) => (
-            <ProjectCard key={p.id} project={p} />
-          ))}
-        </Grid>
-      </Container>
-
-      {/* ── Capabilities ─────────────────────────────────── */}
-      <Container style={styles.section}>
-        <SectionHeader
-          eyebrow="02 · What I do"
-          title="End-to-end, from the device to the database."
-          description="I work across the whole stack of a field data system: the app in someone's hand, the data layer underneath it, and the APIs it reports to."
-        />
-        <Grid columns={isMobile ? 1 : isDesktop ? 4 : 2} gap={16}>
-          {CAPABILITIES.map((c) => (
-            <Card key={c.title} style={{ flex: 1, gap: 14 }}>
-              <View style={[styles.capIcon, { backgroundColor: colors.accentSoft, borderColor: colors.accentBorder }]}>
-                <Feather name={c.icon as IconName} size={18} color={colors.accent} />
-              </View>
-              <Text style={[Type.heading, styles.capTitle, { color: colors.text }]}>{c.title}</Text>
-              <Text style={[Type.body, styles.capText, { color: colors.textSecondary }]}>{c.text}</Text>
-              <Text style={[Type.mono, styles.capStack, { color: colors.textMuted, borderTopColor: colors.border }]}>
-                {c.stack}
-              </Text>
-            </Card>
-          ))}
-        </Grid>
-      </Container>
-
-      {/* ── Experience ───────────────────────────────────── */}
-      <Container style={styles.section}>
-        <SectionHeader
-          eyebrow="03 · Experience"
-          title="Where I've been shipping."
-          action={<Button label="Full background" variant="secondary" icon="arrow-right" onPress={() => router.push("/about")} />}
-        />
-        <View style={{ gap: 12 }}>
-          {EXPERIENCE.map((e) => (
-            <View
-              key={e.company}
-              style={[
-                styles.expRow,
-                { borderColor: colors.border, backgroundColor: colors.surface },
-                isMobile && { flexDirection: "column", gap: 10 },
-              ]}
-            >
-              <View style={{ width: isMobile ? undefined : 200, gap: 6 }}>
-                <Text style={[Type.mono, { color: colors.textMuted, fontSize: 12.5 }]}>{e.period}</Text>
-                {e.current && (
-                  <View style={[styles.currentBadge, { backgroundColor: colors.accentSoft }]}>
-                    <Text style={[Type.mono, { color: colors.accent, fontSize: 11 }]}>CURRENT</Text>
-                  </View>
-                )}
-              </View>
-              <View style={{ flex: isMobile ? undefined : 1, gap: 6 }}>
-                <Text style={[Type.heading, { color: colors.text, fontSize: 19 }]}>
-                  {e.role} <Text style={{ color: colors.textMuted }}>@</Text> {e.company}
-                </Text>
-                <Text style={[Type.body, { color: colors.textSecondary, fontSize: 15, lineHeight: 24 }]}>
-                  {e.summary}
-                </Text>
-              </View>
-            </View>
-          ))}
-        </View>
-      </Container>
-
-      {/* ── CTA ──────────────────────────────────────────── */}
-      <Container style={styles.section}>
-        <View
-          style={[
-            styles.cta,
-            { borderColor: colors.accentBorder, backgroundColor: colors.accentSoft },
-            isMobile && { padding: 28 },
-          ]}
-        >
-          <View style={{ gap: 12, flex: isMobile ? undefined : 1 }}>
-            <Text style={[Type.display, styles.ctaTitle, { color: colors.text }, isMobile && { fontSize: 28, lineHeight: 34 }]}>
-              Building something that has to work in the real world?
-            </Text>
-            <Text style={[Type.body, { color: colors.textSecondary, fontSize: 16, lineHeight: 26 }]}>
-              {`I'm open to full-time roles, contracts and freelance projects. Let's talk.`}
-            </Text>
-          </View>
-          <View style={styles.ctaRow}>
-            <Button label="Email me" iconLeft="mail" size="lg" onPress={() => openUrl(`mailto:${PROFILE.email}`)} />
-            <Button label="LinkedIn" iconLeft="linkedin" variant="secondary" size="lg" onPress={() => openUrl(PROFILE.linkedin)} />
-          </View>
-        </View>
-      </Container>
-    </Page>
+        <div>
+          <motion.div
+            className="portrait"
+            initial={reduce ? false : { clipPath: "inset(100% 0% 0% 0% round 28px)" }}
+            animate={{ clipPath: "inset(0% 0% 0% 0% round 28px)" }}
+            transition={{ duration: 1.4, ease: EASE, delay: 1.15 }}
+          >
+            <motion.img
+              src={photo}
+              alt={`Portrait of ${PROFILE.name}`}
+              style={{ y: photoY }}
+              initial={reduce ? false : { scale: 1.35 }}
+              animate={{ scale: 1 }}
+              transition={{ duration: 2, ease: EASE, delay: 1.15 }}
+            />
+          </motion.div>
+          <Reveal className="portrait-cap" delay={1.9} y={10}>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+              <MapPin size={15} />
+              {PROFILE.location}
+            </span>
+            <a className="link" href={PROFILE.linkedin} target="_blank" rel="noopener noreferrer">
+              LinkedIn <ArrowUpRight className="icon icon-arrow-ne" />
+            </a>
+          </Reveal>
+        </div>
+      </div>
+    </section>
   );
 }
 
-const styles = StyleSheet.create({
-  heroWrap: { position: "relative", overflow: "hidden" },
-  glow: {
-    position: "absolute",
-    width: 560,
-    height: 560,
-    borderRadius: 999,
-    top: -220,
-    right: -120,
-    opacity: 0.9,
-  },
-  hero: { gap: 40 },
-  heroRow: { flexDirection: "row", alignItems: "center", gap: 64 },
-  pill: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    alignSelf: "flex-start",
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 999,
-    borderWidth: 1,
-  },
-  pillText: { fontSize: 13, fontWeight: "500" },
-  h1: { fontSize: 60, lineHeight: 64, letterSpacing: -2 },
-  lead: { fontSize: 18, lineHeight: 30, maxWidth: 560 },
-  ctaRow: { flexDirection: "row", gap: 12, flexWrap: "wrap" },
-  socialRow: { flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap" },
-  location: { flexDirection: "row", alignItems: "center", gap: 6, marginLeft: 8 },
-  stats: { flexDirection: "row", flexWrap: "wrap", borderWidth: 1, borderRadius: 18, overflow: "hidden" },
-  stat: { padding: 28, gap: 6 },
-  statValue: { fontSize: 40, letterSpacing: -1.2 },
-  statLabel: { fontSize: 13.5, lineHeight: 20 },
-  section: { marginTop: 120 },
-  capIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 10,
-    borderWidth: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  capTitle: { fontSize: 18, letterSpacing: -0.3 },
-  capText: { fontSize: 14.5, lineHeight: 23, flex: 1 },
-  capStack: { fontSize: 11.5, paddingTop: 14, borderTopWidth: 1 },
-  expRow: { flexDirection: "row", padding: 24, borderRadius: 16, borderWidth: 1, gap: 24 },
-  currentBadge: { alignSelf: "flex-start", paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 },
-  cta: {
-    borderWidth: 1,
-    borderRadius: 24,
-    padding: 48,
-    flexDirection: "row",
-    flexWrap: "wrap",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 28,
-  },
-  ctaTitle: { fontSize: 36, lineHeight: 42, letterSpacing: -1, maxWidth: 560 },
-});
+function Manifesto() {
+  const stats = [
+    { value: "2,000+", label: "Government sites audited with apps I built" },
+    { value: "4,000+", label: "Community schemes captured" },
+    { value: "20+", label: "Offline-first apps shipped" },
+    { value: "488", label: "Schools audited across Gauteng" },
+  ];
+  return (
+    <section className="section container">
+      <ScrollWords
+        className="manifesto"
+        text={`Most software assumes a connection. Mine assumes the opposite. Every record is saved on the device first and synced when the signal comes back, so no one loses a day of fieldwork. I've built software this way for ${yearsExperience()} years.`}
+        highlight={["opposite", "device", "synced"]}
+      />
+      <div className="stats">
+        {stats.map((s, i) => (
+          <Reveal key={s.label} className="stat" delay={i * 0.08}>
+            <CountUp className="stat-num" value={s.value} />
+            <span className="stat-label t-small">{s.label}</span>
+          </Reveal>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function Capabilities() {
+  return (
+    <section className="section container">
+      <SplitText className="t-h2" text={"What I\nwork on"} />
+      <div className="bento" style={{ marginTop: "clamp(40px, 5vw, 72px)" }}>
+        {CAPABILITIES.map((c, i) => {
+          const Icon = CAP_ICONS[c.icon as keyof typeof CAP_ICONS];
+          return (
+            <Reveal key={c.title} className={CAP_LAYOUT[i % CAP_LAYOUT.length]} delay={(i % 2) * 0.1}>
+              <div onPointerMove={spotlight} style={{ position: "absolute", inset: 0 }} aria-hidden />
+              {i === 0 && (
+                <svg className="bento-pattern" viewBox="0 0 400 400" aria-hidden>
+                  {BENTO_CONTOURS.map((p, k) => (
+                    <path key={k} d={p.d} />
+                  ))}
+                </svg>
+              )}
+              <span className="bento-icon" style={{ position: "relative", pointerEvents: "none", color: i === 0 ? "var(--accent)" : undefined }}>
+                <Icon weight="duotone" />
+              </span>
+              <div style={{ position: "relative", pointerEvents: "none" }}>
+                <h3 className="t-h3">{c.title}</h3>
+                <p className="t-small" style={{ marginTop: 10, maxWidth: "42ch", fontSize: 16 }}>
+                  {c.text}
+                </p>
+                <div className="bento-chips" style={{ pointerEvents: "auto" }}>
+                  {c.stack.map((s) => (
+                    <span key={s} className="chip">
+                      {s}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </Reveal>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+function SectionHead({ title, children }: { title: string; children?: React.ReactNode }) {
+  return (
+    <div className="work-head">
+      <SplitText className="t-h2" text={title} />
+      {children && <Reveal>{children}</Reveal>}
+    </div>
+  );
+}
+
+export default function Home() {
+  const featured = PROJECTS.filter((p) => p.featured);
+  return (
+    <>
+      <Hero />
+      <Manifesto />
+      <FieldStory />
+
+      <section className="section container">
+        <SectionHead title={"Selected\nwork"}>
+          <A href="/projects" className="link">
+            {`All ${PROJECTS.length} projects`} <ArrowRight className="icon icon-arrow" />
+          </A>
+        </SectionHead>
+        <WorkStack projects={featured} />
+      </section>
+
+      <section className="section container">
+        <SectionHead title={"Who you'd\nbe hiring"}>
+          <A href="/about" className="link">
+            Full background <ArrowRight className="icon icon-arrow" />
+          </A>
+        </SectionHead>
+        <Profile photo={photo} aside={<Timeline detailed />} />
+      </section>
+
+      <Capabilities />
+
+      <section className="section">
+        <Marquee speed={46}>
+          {TECH.map((t) => (
+            <span key={t.slug} className="tech">
+              <span className="tech-logo" style={{ ["--logo" as any]: `url(https://cdn.simpleicons.org/${t.slug})` }} aria-hidden />
+              {t.name}
+            </span>
+          ))}
+        </Marquee>
+      </section>
+
+      <section className="section container">
+        <SectionHead title={"Latest on\nGitHub"}>
+          <a href={PROFILE.github} target="_blank" rel="noopener noreferrer" className="link">
+            {PROFILE.githubHandle} <ArrowUpRight className="icon icon-arrow-ne" />
+          </a>
+        </SectionHead>
+        <GitHubRepos />
+      </section>
+    </>
+  );
+}

@@ -1,38 +1,38 @@
-import { ScrollViewStyleReset } from "expo-router/html";
 import type { PropsWithChildren } from "react";
 
 const DESCRIPTION =
-  "Sean-Lee Brits — software developer building offline-first mobile apps, sync engines and GIS solutions used in large-scale government field audits.";
+  "Sean-Lee Brits is a software developer in South Africa who builds offline-first Android apps, sync engines and GIS tools for field teams.";
+
+// Runs before first paint so the saved (or system) theme never flashes.
+const THEME_SCRIPT = `(function(){try{var s=localStorage.getItem('portfolio-theme');var d=s?s==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.theme=d?'dark':'light';}catch(e){document.documentElement.dataset.theme='light';}})();`;
+
+// Preview aid: ?motion=full keeps animations on even when the OS asks for reduced motion
+// (Windows "Animation effects" off). ?motion=auto goes back to respecting the OS setting.
+const MOTION_SCRIPT = `(function(){try{var q=new URLSearchParams(location.search).get('motion');if(q==='full')localStorage.setItem('motion','full');if(q==='auto')localStorage.removeItem('motion');if(localStorage.getItem('motion')!=='full')return;document.documentElement.classList.add('force-motion');var mm=window.matchMedia.bind(window);window.matchMedia=function(s){if(/prefers-reduced-motion/.test(s)){var r=mm('(min-width: 0px)');return{matches:/no-preference/.test(s),media:s,onchange:null,addEventListener:function(){},removeEventListener:function(){},addListener:function(){},removeListener:function(){},dispatchEvent:function(){return false}};}return mm(s);};}catch(e){}})();`;
 
 export default function Root({ children }: PropsWithChildren) {
   return (
-    <html lang="en">
+    <html lang="en" data-theme="light">
       <head>
         <meta charSet="utf-8" />
         <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
-        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
-        <title>Sean-Lee Brits — Software Developer</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        <title>Sean-Lee Brits, software developer</title>
         <meta name="description" content={DESCRIPTION} />
-        <meta name="theme-color" content="#07090D" />
+        <meta name="theme-color" content="#eceee8" />
         <meta property="og:type" content="website" />
-        <meta property="og:title" content="Sean-Lee Brits — Software Developer" />
+        <meta property="og:title" content="Sean-Lee Brits, software developer" />
         <meta property="og:description" content={DESCRIPTION} />
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: MOTION_SCRIPT }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap"
         />
-        <ScrollViewStyleReset />
-        <style dangerouslySetInnerHTML={{ __html: GLOBAL_CSS }} />
       </head>
       <body>{children}</body>
     </html>
   );
 }
-
-const GLOBAL_CSS = `
-body { background-color: #07090D; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
-::selection { background: rgba(45, 212, 191, 0.3); }
-@keyframes pulse-dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
-`;

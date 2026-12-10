@@ -1,54 +1,71 @@
-import { useRouter } from "expo-router";
-import React from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { usePathname } from "expo-router";
+import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import React, { useRef } from "react";
 import { PROFILE } from "../constants/content";
-import { useTheme } from "./ThemeContext";
-import { Container, IconButton, Type, openUrl, useLayout } from "./ui";
+import { ArrowUp, ArrowUpRight, Check, Copy, EnvelopeSimple, GithubLogo, LinkedinLogo } from "./Icon";
+import { Magnetic, Roll, SplitText } from "./motion";
+import { useCopy } from "./util";
 
 export function Footer() {
-  const { colors } = useTheme();
-  const router = useRouter();
-  const { isMobile } = useLayout();
+  const pathname = usePathname();
+  const reduce = useReducedMotion();
+  const { copied, copy } = useCopy();
+  const ref = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end end"] });
+  const giantY = useTransform(scrollYProgress, [0, 1], reduce ? ["0%", "0%"] : ["45%", "0%"]);
+  const onContact = pathname === "/contact";
 
   return (
-    <View style={[styles.footer, { borderTopColor: colors.border }]}>
-      <Container style={[styles.inner, isMobile && { flexDirection: "column", alignItems: "flex-start" }]}>
-        <View style={{ gap: 6 }}>
-          <Text style={[Type.heading, { color: colors.text, fontSize: 15 }]}>{PROFILE.name}</Text>
-          <Text style={[Type.mono, { color: colors.textMuted, fontSize: 12 }]}>
-            © {new Date().getFullYear()} · Built with Expo & React Native Web
-          </Text>
-        </View>
+    <footer ref={ref} className="footer">
+      <div className="container">
+        {!onContact && (
+          <div className="footer-cta">
+            <SplitText as="h2" className="footer-q" text="Have a project that has to work offline?" />
+            <a className="footer-email" href={`mailto:${PROFILE.email}`}>
+              {PROFILE.email}
+              <span className="u" />
+            </a>
+            <div className="footer-actions">
+              <Magnetic>
+                <a className="btn btn-on-ink" href={`mailto:${PROFILE.email}`}>
+                  <EnvelopeSimple className="icon" />
+                  <Roll>Email me</Roll>
+                </a>
+              </Magnetic>
+              <button type="button" className="btn btn-ghost-on-ink" onClick={() => copy("email", PROFILE.email)}>
+                {copied === "email" ? <Check className="icon" /> : <Copy className="icon" />}
+                <span aria-live="polite">{copied === "email" ? "Copied" : "Copy address"}</span>
+              </button>
+            </div>
+          </div>
+        )}
 
-        <View style={styles.right}>
-          {[
-            { label: "About", path: "/about" },
-            { label: "Projects", path: "/projects" },
-            { label: "Contact", path: "/contact" },
-          ].map((l) => (
-            <Pressable key={l.path} onPress={() => router.push(l.path as any)}>
-              {(state: any) => (
-                <Text style={[Type.body, styles.link, { color: state.hovered ? colors.text : colors.textSecondary }]}>
-                  {l.label}
-                </Text>
-              )}
-            </Pressable>
-          ))}
-          <View style={styles.icons}>
-            <IconButton icon="github" label="GitHub" size={34} onPress={() => openUrl(PROFILE.github)} />
-            <IconButton icon="linkedin" label="LinkedIn" size={34} onPress={() => openUrl(PROFILE.linkedin)} />
-            <IconButton icon="mail" label="Email" size={34} onPress={() => openUrl(`mailto:${PROFILE.email}`)} />
-          </View>
-        </View>
-      </Container>
-    </View>
+        <div className="footer-bar">
+          <span>{`© ${new Date().getFullYear()} ${PROFILE.name}. Built with Expo, Motion and Lenis.`}</span>
+          <div className="footer-social">
+            <a className="icon-btn" href={PROFILE.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+              <GithubLogo />
+            </a>
+            <a className="icon-btn" href={PROFILE.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+              <LinkedinLogo />
+            </a>
+            <a className="icon-btn" href={`mailto:${PROFILE.email}`} aria-label="Email">
+              <ArrowUpRight />
+            </a>
+            <button
+              type="button"
+              className="icon-btn"
+              aria-label="Back to top"
+              onClick={() => (window.__lenis ? window.__lenis.scrollTo(0, { duration: 1.6 }) : window.scrollTo({ top: 0 }))}
+            >
+              <ArrowUp />
+            </button>
+          </div>
+        </div>
+      </div>
+      <motion.div className="footer-giant" style={{ y: giantY }} aria-hidden>
+        Sean-Lee<span>.</span>
+      </motion.div>
+    </footer>
   );
 }
-
-const styles = StyleSheet.create({
-  footer: { borderTopWidth: 1, paddingVertical: 32, marginTop: 40 },
-  inner: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 20 },
-  right: { flexDirection: "row", alignItems: "center", gap: 20, flexWrap: "wrap" },
-  link: { fontSize: 14 },
-  icons: { flexDirection: "row", gap: 8 },
-});

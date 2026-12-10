@@ -41,7 +41,7 @@ export const PROJECTS: Project[] = [
     tagline: "Offline-first field audit app for government infrastructure.",
     summary:
       "Tablet app used by field teams to audit government infrastructure across 2,000+ sites, with a custom sync engine, GIS mapping and geofencing that all work with no signal.",
-    organisation: "Skydroids · Government client",
+    organisation: "A government client, through Skydroids",
     role: "Software Developer",
     platform: "Android tablets",
     confidential: true,
@@ -85,7 +85,7 @@ export const PROJECTS: Project[] = [
     tagline: "Capturing 4,000+ community schemes in the field, offline.",
     summary:
       "Android app for auditing CSOS schemes on-site. Works fully offline, maps each scheme and syncs to the cloud. More than 4,000 schemes captured so far.",
-    organisation: "Skydroids · Enterprise client",
+    organisation: "An enterprise client, through Skydroids",
     role: "Software Developer",
     platform: "Android",
     confidential: true,

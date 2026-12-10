@@ -1,55 +1,59 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
-import { Platform } from "react-native";
-import { Colors, ThemeColors } from "../constants/theme";
+import { flushSync } from "react-dom";
 
 type ThemeContextType = {
   isDark: boolean;
-  toggle: () => void;
-  colors: ThemeColors;
+  /** Pass the click point so the new theme can grow out of the toggle. */
+  toggle: (origin?: { x: number; y: number }) => void;
 };
 
-const STORAGE_KEY = "portfolio-theme";
+export const THEME_KEY = "portfolio-theme";
 
-const ThemeContext = createContext<ThemeContextType>({
-  isDark: true,
-  toggle: () => {},
-  colors: Colors.dark,
-});
+const ThemeContext = createContext<ThemeContextType>({ isDark: false, toggle: () => {} });
+
+function apply(dark: boolean) {
+  const root = document.documentElement;
+  root.dataset.theme = dark ? "dark" : "light";
+  try {
+    localStorage.setItem(THEME_KEY, dark ? "dark" : "light");
+  } catch {}
+  const bg = getComputedStyle(root).getPropertyValue("--bg").trim();
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", bg);
+}
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [isDark, setIsDark] = useState(true);
+  const [isDark, setIsDark] = useState(false);
 
-  // Restore the saved preference after hydration so static HTML matches.
+  // The inline script in +html.tsx already set data-theme before paint; mirror it.
   useEffect(() => {
-    if (Platform.OS !== "web") return;
-    try {
-      const saved = window.localStorage.getItem(STORAGE_KEY);
-      if (saved) setIsDark(saved === "dark");
-    } catch {}
+    setIsDark(document.documentElement.dataset.theme === "dark");
   }, []);
 
-  useEffect(() => {
-    if (Platform.OS !== "web" || typeof document === "undefined") return;
-    document.body.style.backgroundColor = (isDark ? Colors.dark : Colors.light).background;
-  }, [isDark]);
-
-  const toggle = () =>
-    setIsDark((v) => {
-      if (Platform.OS === "web") {
-        try {
-          window.localStorage.setItem(STORAGE_KEY, v ? "light" : "dark");
-        } catch {}
-      }
-      return !v;
+  const toggle = (origin?: { x: number; y: number }) => {
+    const next = !isDark;
+    const doc = document as any;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!doc.startViewTransition || reduce) {
+      apply(next);
+      setIsDark(next);
+      return;
+    }
+    const x = origin?.x ?? window.innerWidth - 40;
+    const y = origin?.y ?? 34;
+    const r = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+    const t = doc.startViewTransition(() => {
+      flushSync(() => setIsDark(next));
+      apply(next);
     });
+    t.ready.then(() => {
+      document.documentElement.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+        { duration: 750, easing: "cubic-bezier(0.76, 0, 0.24, 1)", pseudoElement: "::view-transition-new(root)" }
+      );
+    });
+  };
 
-  return (
-    <ThemeContext.Provider
-      value={{ isDark, toggle, colors: isDark ? Colors.dark : Colors.light }}
-    >
-      {children}
-    </ThemeContext.Provider>
-  );
+  return <ThemeContext.Provider value={{ isDark, toggle }}>{children}</ThemeContext.Provider>;
 }
 
 export const useTheme = () => useContext(ThemeContext);

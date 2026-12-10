@@ -1,216 +1,150 @@
-import { Feather } from "@expo/vector-icons";
+import Head from "expo-router/head";
 import React from "react";
-import { StyleSheet, Text, View } from "react-native";
-import { Page } from "../components/Page";
-import { useTheme } from "../components/ThemeContext";
 import {
-  Card,
-  Container,
-  Eyebrow,
-  Grid,
-  IconName,
-  Reveal,
-  SectionHeader,
-  StatusDot,
-  Tag,
-  Type,
-  useLayout,
-} from "../components/ui";
-import {
-  CERTIFICATIONS,
-  EDUCATION,
-  EXPERIENCE,
-  PROFILE,
-  SKILL_GROUPS,
-  yearsExperience,
-} from "../constants/content";
+  Briefcase,
+  Certificate,
+  Clock,
+  Cloud,
+  Code,
+  Crosshair,
+  Database,
+  DeviceMobile,
+  GraduationCap,
+  Layout,
+  MapPin,
+  Terminal,
+} from "../components/Icon";
+import { KineticName } from "../components/KineticName";
+import { Reveal, SplitText } from "../components/motion";
+import { PORTRAIT, Profile } from "../components/Profile";
+import { Timeline } from "../components/Timeline";
+import { uri } from "../components/util";
+import { CERTIFICATIONS, EDUCATION, PROFILE, SKILL_GROUPS, yearsExperience } from "../constants/content";
+
+const SKILL_ICONS = [Code, DeviceMobile, Layout, Terminal, Database, Cloud];
 
 export default function About() {
-  const { colors } = useTheme();
-  const { isMobile, isDesktop } = useLayout();
-
-  const facts: { icon: IconName; label: string; value: string }[] = [
-    { icon: "map-pin", label: "Based in", value: "Klerksdorp, South Africa" },
-    { icon: "briefcase", label: "Experience", value: `${yearsExperience()}+ years` },
-    { icon: "target", label: "Focus", value: "Offline-first mobile, sync, GIS" },
-    { icon: "code", label: "Currently", value: "Software Developer @ Skydroids" },
+  const facts = [
+    { icon: MapPin, label: "Based in", value: PROFILE.location },
+    { icon: Clock, label: "Experience", value: `${yearsExperience()} years` },
+    { icon: Crosshair, label: "Focus", value: "Offline-first mobile, sync and GIS" },
+    { icon: Briefcase, label: "Currently", value: "Software Developer at Skydroids" },
   ];
 
-  const p = [Type.body, styles.para, { color: colors.textSecondary }];
-
   return (
-    <Page title="About">
-      <Container style={{ paddingTop: isMobile ? 48 : 88 }}>
-        <Reveal style={[styles.intro, isDesktop && { flexDirection: "row", gap: 64 }]}>
-          <View style={{ flex: isDesktop ? 1.4 : undefined, gap: 20 }}>
-            <Eyebrow>About me</Eyebrow>
-            <Text style={[Type.display, styles.h1, { color: colors.text }, isMobile && { fontSize: 38, lineHeight: 44 }]}>
-              A developer who builds for the field, not just the office.
-            </Text>
-            <Text style={p}>
-              {`I'm a software developer based in Klerksdorp, South Africa, with ${yearsExperience()} years of experience building mobile and web applications. Most of my work lives in the field: offline-first Android apps used by audit teams at thousands of government sites, where losing a record simply isn't acceptable.`}
-            </Text>
-            <Text style={p}>
-              {`At Skydroids I've designed and shipped 20+ of these apps, including the synchronisation engines, local SQLite storage, GIS mapping and geofencing behind them, plus the Node.js, C# and Spring Boot APIs they report to.`}
-            </Text>
-            <Text style={p}>
-              {`I like understanding things from first principles. That's why I wrote a database from scratch in Kotlin. Right now I'm also building React Native apps for dynamic form creation and data collection.`}
-            </Text>
-          </View>
-
-          <Card style={{ flex: isDesktop ? 1 : undefined, alignSelf: "flex-start", width: isDesktop ? undefined : "100%", gap: 18 }}>
-            {facts.map((f) => (
-              <View key={f.label} style={styles.fact}>
-                <View style={[styles.factIcon, { backgroundColor: colors.backgroundAlt, borderColor: colors.border }]}>
-                  <Feather name={f.icon} size={15} color={colors.accent} />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={[Type.mono, { color: colors.textMuted, fontSize: 11, letterSpacing: 1 }]}>
-                    {f.label.toUpperCase()}
-                  </Text>
-                  <Text style={[Type.body, { color: colors.text, fontSize: 14.5, fontWeight: "500", marginTop: 2 }]}>
-                    {f.value}
-                  </Text>
-                </View>
-              </View>
+    <>
+      <Head>
+        <title>About | Sean-Lee Brits</title>
+      </Head>
+      <section className="container page-head">
+        <KineticName lines={["About"]} className="page-title" delay={0.9} />
+        <div className="about-grid" style={{ marginTop: "clamp(40px, 5vw, 80px)" }}>
+          <div className="prose">
+            <SplitText
+              as="p"
+              className="t-lead"
+              text="I'm a software developer in Klerksdorp. Most of what I build is used by people standing on a site somewhere, not sitting at a desk."
+              onMount
+              delay={1.1}
+              stagger={0.02}
+            />
+            <Reveal delay={1.3}>
+              <p className="t-body">
+                {`For ${yearsExperience()} years I've built offline-first Android apps for audit teams working at thousands of government sites, where a lost record isn't acceptable and a signal is never guaranteed.`}
+              </p>
+            </Reveal>
+            <Reveal delay={1.4}>
+              <p className="t-body">
+                At Skydroids I've designed and shipped more than 20 of these apps, including the synchronisation engines, local SQLite storage,
+                GIS mapping and geofencing behind them, plus the Node.js, C# and Spring Boot APIs they report to.
+              </p>
+            </Reveal>
+            <Reveal delay={1.5}>
+              <p className="t-body">
+                I like understanding things from first principles, which is why I wrote a database from scratch in Kotlin. Right now I'm also
+                building React Native apps for dynamic form creation and data collection.
+              </p>
+            </Reveal>
+          </div>
+          <div className="fact-list">
+            {facts.map((f, i) => (
+              <Reveal key={f.label} className="fact-row" delay={1.2 + i * 0.07} y={20}>
+                <span className="fact-row-icon">
+                  <f.icon />
+                </span>
+                <div>
+                  <p className="t-small" style={{ fontSize: 13.5 }}>
+                    {f.label}
+                  </p>
+                  <p style={{ fontWeight: 650 }}>{f.value}</p>
+                </div>
+              </Reveal>
             ))}
-            <View style={[styles.available, { borderTopColor: colors.border }]}>
-              <StatusDot color={colors.success} />
-              <Text style={[Type.body, { color: colors.text, fontSize: 14, fontWeight: "500" }]}>
-                Open to new opportunities
-              </Text>
-            </View>
-          </Card>
-        </Reveal>
-      </Container>
+          </div>
+        </div>
+      </section>
 
-      {/* Experience */}
-      <Container style={styles.section}>
-        <SectionHeader eyebrow="Experience" title="Work history" />
-        <View>
-          {EXPERIENCE.map((e, i) => (
-            <View key={e.company} style={styles.tlItem}>
-              <View style={styles.tlRail}>
-                <View
-                  style={[
-                    styles.tlDot,
-                    { borderColor: e.current ? colors.accent : colors.borderStrong, backgroundColor: colors.background },
-                  ]}
-                >
-                  {e.current && <View style={[styles.tlDotInner, { backgroundColor: colors.accent }]} />}
-                </View>
-                {i < EXPERIENCE.length - 1 && <View style={[styles.tlLine, { backgroundColor: colors.border }]} />}
-              </View>
+      <section className="section container">
+        <Profile photo={uri(PORTRAIT)} />
+      </section>
 
-              <View style={{ flex: 1, paddingBottom: 48, gap: 8 }}>
-                <Text style={[Type.mono, { color: colors.textMuted, fontSize: 12.5 }]}>
-                  {e.period} · {e.location}
-                </Text>
-                <Text style={[Type.heading, { color: colors.text, fontSize: 22, letterSpacing: -0.4 }]}>{e.company}</Text>
-                <Text style={[Type.body, { color: colors.accent, fontSize: 14.5, fontWeight: "600" }]}>{e.role}</Text>
-                <Text style={[Type.body, { color: colors.textSecondary, fontSize: 15.5, lineHeight: 25, marginTop: 4 }]}>
-                  {e.summary}
-                </Text>
-                <View style={{ gap: 10, marginTop: 8 }}>
-                  {e.highlights.map((h) => (
-                    <View key={h} style={styles.bullet}>
-                      <Feather name="check" size={15} color={colors.accent} style={{ marginTop: 4 }} />
-                      <Text style={[Type.body, { flex: 1, color: colors.textSecondary, fontSize: 15, lineHeight: 24 }]}>
-                        {h}
-                      </Text>
-                    </View>
+      <section className="section container">
+        <SplitText className="t-h2" text={"Work\nhistory"} />
+        <div style={{ marginTop: "clamp(40px, 5vw, 72px)" }}>
+          <Timeline detailed />
+        </div>
+      </section>
+
+      <section className="section container">
+        <SplitText className="t-h2" text="Skills" />
+        <div className="skills" style={{ marginTop: "clamp(40px, 5vw, 72px)" }}>
+          {SKILL_GROUPS.map((g, i) => {
+            const Icon = SKILL_ICONS[i % SKILL_ICONS.length];
+            return (
+              <Reveal key={g.label} delay={(i % 3) * 0.08}>
+                <h3>
+                  <Icon />
+                  {g.label}
+                </h3>
+                <div className="bento-chips">
+                  {g.items.map((s) => (
+                    <span key={s} className="chip">
+                      {s}
+                    </span>
                   ))}
-                </View>
-              </View>
-            </View>
-          ))}
-        </View>
-      </Container>
+                </div>
+              </Reveal>
+            );
+          })}
+        </div>
+      </section>
 
-      {/* Skills */}
-      <Container style={styles.section}>
-        <SectionHeader
-          eyebrow="Toolbox"
-          title="Technical skills"
-          description="The languages, frameworks and platforms I use to ship production software."
-        />
-        <Grid columns={isMobile ? 1 : isDesktop ? 3 : 2} gap={16}>
-          {SKILL_GROUPS.map((g) => (
-            <Card key={g.label} style={{ flex: 1, gap: 16 }}>
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-                <Feather name={g.icon as IconName} size={16} color={colors.accent} />
-                <Text style={[Type.heading, { color: colors.text, fontSize: 16 }]}>{g.label}</Text>
-              </View>
-              <View style={styles.tags}>
-                {g.items.map((item) => (
-                  <Tag key={item} label={item} />
-                ))}
-              </View>
-            </Card>
-          ))}
-        </Grid>
-      </Container>
-
-      {/* Education & learning */}
-      <Container style={styles.section}>
-        <SectionHeader eyebrow="Learning" title="Education & certifications" />
-        <View style={[{ gap: 16 }, isDesktop && { flexDirection: "row" }]}>
-          <Card style={{ flex: isDesktop ? 1 : undefined, gap: 10, alignSelf: "flex-start", width: isDesktop ? undefined : "100%" }}>
-            <Feather name="book-open" size={20} color={colors.accent} />
-            <Text style={[Type.heading, { color: colors.text, fontSize: 19, marginTop: 6 }]}>{EDUCATION.title}</Text>
-            <Text style={[Type.body, { color: colors.accent, fontSize: 14.5, fontWeight: "600" }]}>{EDUCATION.focus}</Text>
-            <Text style={[Type.mono, { color: colors.textMuted, fontSize: 12.5 }]}>
-              {EDUCATION.school} · {EDUCATION.period}
-            </Text>
-          </Card>
-          <Card style={{ flex: isDesktop ? 1.6 : undefined, gap: 4 }}>
+      <section className="section container">
+        <SplitText className="t-h2" text={"Education and\ncourses"} />
+        <div className="edu" style={{ marginTop: "clamp(40px, 5vw, 72px)" }}>
+          <Reveal className="edu-card">
+            <GraduationCap size={44} weight="duotone" color="var(--accent)" />
+            <div>
+              <p className="t-small">{EDUCATION.period}</p>
+              <h3 className="t-h3" style={{ marginTop: 8 }}>
+                {EDUCATION.title}
+              </h3>
+              <p style={{ marginTop: 10, fontWeight: 600 }}>{EDUCATION.focus}</p>
+              <p className="t-small" style={{ marginTop: 4 }}>
+                {EDUCATION.school}
+              </p>
+            </div>
+          </Reveal>
+          <ul className="courses">
             {CERTIFICATIONS.map((c, i) => (
-              <View
-                key={c}
-                style={[styles.cert, i > 0 && { borderTopWidth: 1, borderTopColor: colors.border }]}
-              >
-                <Feather name="award" size={15} color={colors.textMuted} style={{ marginTop: 3 }} />
-                <Text style={[Type.body, { flex: 1, color: colors.textSecondary, fontSize: 14.5, lineHeight: 22 }]}>
-                  {c}
-                </Text>
-              </View>
+              <Reveal key={c} as="li" className="course" delay={(i % 2) * 0.06} y={20}>
+                <Certificate size={20} />
+                <span>{c}</span>
+              </Reveal>
             ))}
-          </Card>
-        </View>
-      </Container>
-    </Page>
+          </ul>
+        </div>
+      </section>
+    </>
   );
 }
-
-const styles = StyleSheet.create({
-  intro: { gap: 40 },
-  h1: { fontSize: 52, lineHeight: 58, letterSpacing: -1.6 },
-  para: { fontSize: 17, lineHeight: 29 },
-  fact: { flexDirection: "row", alignItems: "center", gap: 14 },
-  factIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: 9,
-    borderWidth: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  available: { flexDirection: "row", alignItems: "center", gap: 10, borderTopWidth: 1, paddingTop: 18 },
-  section: { marginTop: 110 },
-  tlItem: { flexDirection: "row", gap: 24 },
-  tlRail: { alignItems: "center", width: 18 },
-  tlDot: {
-    width: 18,
-    height: 18,
-    borderRadius: 9,
-    borderWidth: 2,
-    alignItems: "center",
-    justifyContent: "center",
-    marginTop: 2,
-  },
-  tlDotInner: { width: 8, height: 8, borderRadius: 4 },
-  tlLine: { width: 2, flex: 1, marginTop: 6 },
-  bullet: { flexDirection: "row", gap: 12 },
-  tags: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
-  cert: { flexDirection: "row", gap: 12, paddingVertical: 12 },
-});

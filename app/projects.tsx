@@ -1,115 +1,130 @@
-import { Feather } from "@expo/vector-icons";
+import Head from "expo-router/head";
+import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring } from "motion/react";
 import React, { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
-import { Page } from "../components/Page";
-import { ProjectCard } from "../components/ProjectCard";
-import { useTheme } from "../components/ThemeContext";
-import { Container, Eyebrow, Grid, Reveal, TRANSITION, Type, useLayout, webStyle } from "../components/ui";
-import { CATEGORIES, PROJECTS } from "../constants/projects";
+import { ArrowRight, LockSimple } from "../components/Icon";
+import { KineticName } from "../components/KineticName";
+import { EASE, Reveal } from "../components/motion";
+import { A } from "../components/Transition";
+import { uri } from "../components/util";
+import { CATEGORIES, PROJECTS, type Project } from "../constants/projects";
+
+const PHONE = 2400 / 1080;
+
+function previewSize(p: Project) {
+  const h = 280;
+  if (p.screenshots?.length) return { w: h / PHONE, h };
+  return { w: h * (p.coverFit === "contain" ? 1 : 1.6), h };
+}
 
 export default function Projects() {
-  const { colors } = useTheme();
-  const { isMobile } = useLayout();
+  const reduce = useReducedMotion();
   const [filter, setFilter] = useState<string>("All");
+  const [hovered, setHovered] = useState<Project | null>(null);
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const sx = useSpring(x, { stiffness: 220, damping: 26, mass: 0.5 });
+  const sy = useSpring(y, { stiffness: 220, damping: 26, mass: 0.5 });
 
   const filters = ["All", ...CATEGORIES];
   const visible = filter === "All" ? PROJECTS : PROJECTS.filter((p) => p.category === filter);
   const count = (f: string) => (f === "All" ? PROJECTS.length : PROJECTS.filter((p) => p.category === f).length);
 
+  const onMove = (e: React.PointerEvent) => {
+    if (e.pointerType !== "mouse") return;
+    x.set(e.clientX + 32);
+    y.set(e.clientY - 140);
+  };
+
+  const size = hovered ? previewSize(hovered) : { w: 0, h: 0 };
+  const img = hovered ? (hovered.screenshots?.[0] ?? hovered.cover) : null;
+
   return (
-    <Page title="Projects">
-      <Container style={{ paddingTop: isMobile ? 48 : 88 }}>
-        <Reveal style={{ gap: 18, maxWidth: 720 }}>
-          <Eyebrow>Projects</Eyebrow>
-          <Text style={[Type.display, styles.h1, { color: colors.text }, isMobile && { fontSize: 38, lineHeight: 44 }]}>
-            {`Things I've designed, built and shipped.`}
-          </Text>
-          <Text style={[Type.body, styles.lead, { color: colors.textSecondary }]}>
-            Production systems for government and enterprise clients, plus projects I build to go deeper into how
-            software works.
-          </Text>
-        </Reveal>
+    <>
+      <Head>
+        <title>Work | Sean-Lee Brits</title>
+      </Head>
+      <section className="container page-head">
+        <KineticName lines={["Work"]} className="page-title" delay={0.9} />
+        <div className="page-intro">
+          <Reveal delay={1.1}>
+            <p className="t-lead">Production apps for government and enterprise clients, and projects I build to learn how software works underneath.</p>
+          </Reveal>
+          <Reveal delay={1.2}>
+            <p className="t-small" style={{ display: "grid", gridTemplateColumns: "22px 1fr", gap: 8, maxWidth: "46ch" }}>
+              <LockSimple size={17} style={{ marginTop: 2 }} />
+              Client agreements keep most source code private, so those case studies cover the problem, the approach and what I built.
+            </p>
+          </Reveal>
+        </div>
 
-        <View style={[styles.notice, { borderColor: colors.border, backgroundColor: colors.surface }]}>
-          <View style={[styles.noticeIcon, { backgroundColor: colors.backgroundAlt, borderColor: colors.border }]}>
-            <Feather name="lock" size={15} color={colors.textSecondary} />
-          </View>
-          <Text style={[Type.body, styles.noticeText, { color: colors.textSecondary }]}>
-            <Text style={{ color: colors.text, fontWeight: "600" }}>About confidential work. </Text>
-            Many of these apps were built for government entities and enterprise clients. Security policies,
-            contracts and data-protection requirements mean I can't share their source code, so their case studies
-            focus on the problem, the approach and what I built.
-          </Text>
-        </View>
-
-        <View style={styles.filters}>
-          {filters.map((f) => {
-            const active = filter === f;
-            return (
-              <Pressable
-                key={f}
-                onPress={() => setFilter(f)}
-                style={(state: any) => [
-                  styles.filter,
-                  webStyle(TRANSITION),
-                  {
-                    backgroundColor: active ? colors.text : state.hovered ? colors.surfaceHover : colors.surface,
-                    borderColor: active ? colors.text : colors.border,
-                  },
-                ]}
-              >
-                <Text style={[Type.body, styles.filterText, { color: active ? colors.background : colors.textSecondary }]}>
-                  {f}
-                </Text>
-                <Text style={[Type.mono, styles.filterCount, { color: active ? colors.background : colors.textMuted }]}>
-                  {count(f)}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
-
-        <Grid columns={isMobile ? 1 : 2} gap={24}>
-          {visible.map((p) => (
-            <ProjectCard key={p.id} project={p} />
+        <div className="filters" role="tablist" aria-label="Filter projects">
+          {filters.map((f) => (
+            <button key={f} type="button" role="tab" className="filter" aria-selected={filter === f} onClick={() => setFilter(f)}>
+              {filter === f && <motion.span layoutId="filter-pill" className="filter-pill" transition={{ type: "spring", stiffness: 380, damping: 32 }} />}
+              {f}
+              <sup>{count(f)}</sup>
+            </button>
           ))}
-        </Grid>
-      </Container>
-    </Page>
+        </div>
+
+        <div className="rows" onPointerMove={onMove} onPointerLeave={() => setHovered(null)}>
+          <AnimatePresence mode="popLayout" initial={false}>
+            {visible.map((p, i) => (
+              <motion.div
+                key={p.id}
+                layout={!reduce}
+                initial={{ opacity: 0, y: 30 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -20 }}
+                transition={{ duration: 0.6, ease: EASE, delay: i * 0.04 }}
+              >
+                <A href={`/project?id=${p.id}`} className="row" onPointerEnter={(e) => e.pointerType === "mouse" && setHovered(p)} aria-label={`${p.title}. ${p.tagline}`}>
+                  <span className="row-title">
+                    <ArrowRight className="icon" />
+                    {p.title}
+                  </span>
+                  <span className="t-small" style={{ fontSize: 16 }}>
+                    {p.tagline}
+                  </span>
+                  <span className="row-meta t-label">
+                    <span>{p.category}</span>
+                    <span className="muted">
+                      {p.confidential && <LockSimple size={13} />}
+                      {p.status}
+                    </span>
+                  </span>
+                </A>
+              </motion.div>
+            ))}
+          </AnimatePresence>
+        </div>
+      </section>
+
+      <AnimatePresence>
+        {hovered && img && (
+          <motion.div
+            className="preview"
+            style={{ x: sx, y: sy, width: size.w, height: size.h, background: hovered.coverBg ?? "var(--phone)" }}
+            initial={{ opacity: 0, scale: 0.6, rotate: -8 }}
+            animate={{ opacity: 1, scale: 1, rotate: -3 }}
+            exit={{ opacity: 0, scale: 0.6, rotate: 4 }}
+            transition={{ duration: 0.45, ease: EASE }}
+          >
+            <AnimatePresence mode="popLayout">
+              <motion.img
+                key={hovered.id}
+                src={uri(img)}
+                alt=""
+                initial={{ clipPath: "inset(100% 0 0 0)" }}
+                animate={{ clipPath: "inset(0% 0 0 0)" }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.5, ease: EASE }}
+                style={{ objectFit: hovered.coverFit === "contain" ? "contain" : "cover" }}
+              />
+            </AnimatePresence>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   );
 }
-
-const styles = StyleSheet.create({
-  h1: { fontSize: 52, lineHeight: 58, letterSpacing: -1.6 },
-  lead: { fontSize: 17, lineHeight: 28 },
-  notice: {
-    flexDirection: "row",
-    gap: 14,
-    padding: 18,
-    borderWidth: 1,
-    borderRadius: 14,
-    marginTop: 40,
-    alignItems: "flex-start",
-  },
-  noticeIcon: {
-    width: 32,
-    height: 32,
-    borderRadius: 8,
-    borderWidth: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  noticeText: { flex: 1, fontSize: 14, lineHeight: 23 },
-  filters: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 36, marginBottom: 28 },
-  filter: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 999,
-    borderWidth: 1,
-  },
-  filterText: { fontSize: 13.5, fontWeight: "500" },
-  filterCount: { fontSize: 11.5 },
-});
