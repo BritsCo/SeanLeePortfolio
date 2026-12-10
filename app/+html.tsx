@@ -1,5 +1,8 @@
 import type { PropsWithChildren } from "react";
 
+// Link previews (LinkedIn, WhatsApp, Slack) need absolute URLs, so they point at the live domain.
+const SITE_URL = "https://seanlee.britsco.com";
+
 const DESCRIPTION =
   "Sean-Lee Brits is a software developer in South Africa who builds mobile apps, web tools and the APIs behind them, from first idea to production.";
 
@@ -24,6 +27,13 @@ export default function Root({ children }: PropsWithChildren) {
         <meta property="og:type" content="website" />
         <meta property="og:title" content="Sean-Lee Brits, software developer" />
         <meta property="og:description" content={DESCRIPTION} />
+        <meta property="og:url" content={SITE_URL} />
+        <meta property="og:image" content={`${SITE_URL}/og.jpg`} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content="Sean-Lee Brits, software developer" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:image" content={`${SITE_URL}/og.jpg`} />
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: MOTION_SCRIPT }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />

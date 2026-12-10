@@ -17,6 +17,7 @@ import {
 import { KineticName } from "../components/KineticName";
 import { Reveal, SplitText } from "../components/motion";
 import { PORTRAIT, Profile } from "../components/Profile";
+import { CvDownload } from "../components/CvDownload";
 import { Timeline } from "../components/Timeline";
 import { uri } from "../components/util";
 import { CERTIFICATIONS, EDUCATION, PROFILE, SKILL_GROUPS, yearsExperience } from "../constants/content";
@@ -93,6 +94,10 @@ export default function About() {
         <div style={{ marginTop: "clamp(40px, 5vw, 72px)" }}>
           <Timeline detailed />
         </div>
+      </section>
+
+      <section className="section container">
+        <CvDownload />
       </section>
 
       <section className="section container">

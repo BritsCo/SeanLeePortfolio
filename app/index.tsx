@@ -1,6 +1,7 @@
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import React, { useRef } from "react";
 import { FieldStory } from "../components/FieldStory";
+import { CvDownload } from "../components/CvDownload";
 import { GitHubRepos } from "../components/GitHubRepos";
 import { ArrowRight, ArrowUpRight, DeviceMobile, EnvelopeSimple, Layout, MapPin, MapTrifold, Plugs } from "../components/Icon";
 import { KineticName } from "../components/KineticName";
@@ -228,6 +229,10 @@ export default function Home() {
           </A>
         </SectionHead>
         <Profile photo={photo} aside={<Timeline detailed />} />
+      </section>
+
+      <section className="section container">
+        <CvDownload />
       </section>
 
       <Capabilities />
