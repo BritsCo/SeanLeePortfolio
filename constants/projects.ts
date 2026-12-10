@@ -149,6 +149,44 @@ export const PROJECTS: Project[] = [
     coverBg: "#FFFFFF",
   },
   {
+    id: "file-alchemy",
+    title: "File Alchemy",
+    category: "Web",
+    status: "Open source experiment",
+    tagline: "Any file in, a playable video out, and back again byte for byte.",
+    summary:
+      "A browser app that turns any file into a playable video, then turns that video back into the original file, verified byte for byte. Built to see if I could make data survive a video pipeline.",
+    role: "Sole developer",
+    platform: "Web (Chromium browsers)",
+    featured: true,
+    metrics: [
+      { value: "100%", label: "Byte-exact round trips" },
+      { value: "3", label: "Integrity layers" },
+      { value: "0", label: "Servers involved" },
+    ],
+    overview: [
+      "File Alchemy stores a file inside the pixels of a video. The video doesn't describe the file, it is the file: every byte becomes coloured cells in the frames, and the decoder reads them back out.",
+      "Everything runs in the browser, with no server, using WebCodecs to write and read real H.264 video. Every decode ends with a SHA-256 check against the original, so a recovered file is either proven identical or reported as damaged.",
+    ],
+    challenge:
+      "Video is built to look right, not to keep exact data. Encoders compress, subsample colour, blur edges and drop frames, and a naive pixel encoding falls apart under any of that. Making the bytes survive meant measuring what H.264 actually does to the frames and designing the format around it.",
+    built: [
+      "A 4-colour cell format (black, blue, white and red) aligned to H.264's 16px macroblocks, with colours ordered so the likeliest misread costs one bit, not two",
+      "Reed-Solomon error correction written from scratch over GF(256), interleaved across each frame",
+      "Three integrity layers: Reed-Solomon repairs damage, CRC-32 catches what it can't, SHA-256 verifies the final file",
+      "Self-locating records, so shuffled frames don't matter and dropped frames leave named gaps instead of silent corruption",
+      "A registration ring in every frame, so a downscaled video still decodes",
+      "A corruption simulator and test suite covering blur, noise, colour shifts, a 50% downscale and destroyed regions",
+    ],
+    note: "The videos are far bigger than the files, on purpose: 100 KB becomes about 21 MB, and this site's 506 KB CV becomes 1,758 frames. It trades size for recoverability. It was an experiment to see if I could do it, not a compression tool.",
+    stack: ["JavaScript", "React", "WebCodecs", "Web Workers", "Reed-Solomon", "H.264 / MP4"],
+    links: [
+      { label: "View source", url: "https://github.com/SeanBritsDev/FileAlchemy", kind: "github" },
+    ],
+    cover: require("../assets/images/filealchemy/frame.jpg"),
+    coverBg: "#000000",
+  },
+  {
     id: "custom-forms",
     title: "Custom Forms",
     category: "React Native",
@@ -220,16 +258,17 @@ export const PROJECTS: Project[] = [
     id: "arcnote",
     title: "ArcNote",
     category: "Web",
-    status: "Live",
+    status: "Live, early project",
     tagline: "Linked notes, with a graph view of how ideas connect.",
     summary:
-      "A note-taking web app where notes link to each other, and you can explore the web of connections between them visually.",
+      "One of my earlier web apps: notes that link to each other, with a visual view of how they connect. Still live, though the source code has since been lost.",
     role: "Sole developer",
     platform: "Web",
     overview: [
       "ArcNote is a web application for connected note-taking. You create notes, link them to each other, and explore the web of connections between them.",
-      "It's built around usability and modern React patterns in TypeScript.",
+      "It was one of my first React and TypeScript projects. It's still up and running, and it's a fair marker of where I started: simple next to what I build now.",
     ],
+    note: "The source code for ArcNote was lost, so there's no repository to share. The live site still works.",
     built: [
       "Note creation and editing",
       "Linking between notes",
