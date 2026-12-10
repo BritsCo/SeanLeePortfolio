@@ -209,8 +209,11 @@ export function Marquee({ children, speed = 40 }: { children: React.ReactNode; s
   const factor = useTransform(smooth, [-2000, 0, 2000], [-4, 1, 4], { clamp: false });
   const dir = useRef(1);
 
+  // Only animate while the strip is on screen.
+  const visible = useInView(trackRef, { margin: "100px 0px" });
+
   useAnimationFrame((_, delta) => {
-    if (reduce || !trackRef.current) return;
+    if (reduce || !visible || !trackRef.current) return;
     const half = trackRef.current.scrollWidth / 2;
     if (!half) return;
     const f = factor.get();

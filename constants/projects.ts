@@ -262,7 +262,7 @@ export const PROJECTS: Project[] = [
     ],
     stack: ["React", "CSS animation", "Responsive design", "Netlify"],
     links: [{ label: "Visit live site", url: "https://studio-mireille.netlify.app/", kind: "live" }],
-    cover: require("../assets/images/mimi/mireillesA.png"),
+    cover: require("../assets/images/mimi/mireillesA.jpg"),
   },
 ];
 

@@ -1,6 +1,6 @@
 import { useGlobalSearchParams, usePathname, useRouter } from "expo-router";
 import Lenis from "lenis";
-import { useAnimate, useReducedMotion } from "motion/react";
+import { cancelFrame, frame, useAnimate, useReducedMotion } from "motion/react";
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { EASE_IO } from "./motion";
 
@@ -34,9 +34,14 @@ function useSmoothScroll() {
   const routeKey = useRouteKey();
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const lenis = new Lenis({ lerp: 0.11, autoRaf: true });
+    // Lenis runs inside Motion's frame loop, so the scroll position and every scroll-linked
+    // animation update in the same frame. Two separate rAF loops make mouse-wheel scrolling judder.
+    const lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 1, autoRaf: false });
+    const tick = (data: { timestamp: number }) => lenis.raf(data.timestamp);
+    frame.update(tick, true);
     window.__lenis = lenis;
     return () => {
+      cancelFrame(tick);
       lenis.destroy();
       window.__lenis = undefined;
     };
@@ -57,27 +62,83 @@ export function TransitionProvider({ children }: { children: React.ReactNode }) 
   const reduce = useReducedMotion();
   const [scope, animate] = useAnimate();
   const [label, setLabel] = useState("Sean-Lee Brits");
-  const [intro, setIntro] = useState(true);
+  // "true": server HTML (CSS fallback lift), "loading": JS loader running, "false": done.
+  const [intro, setIntro] = useState<"true" | "loading" | "false">("true");
+  const count = useRef<HTMLSpanElement>(null);
+  const bar = useRef<HTMLSpanElement>(null);
+  const loaderDone = useRef(false);
   const busy = useRef(false);
   const routeKey = useRouteKey();
 
   useSmoothScroll();
 
+  // First-load screen: counts up while fonts and the first screen's images load, then lifts.
+  // Stays at least MIN so it never flickers, and never longer than MAX on a slow connection.
   useEffect(() => {
-    const t = setTimeout(() => setIntro(false), 1500);
-    return () => clearTimeout(t);
+    const el = scope.current;
+    if (!el || reduce || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      loaderDone.current = true;
+      setIntro("false");
+      return;
+    }
+    const MIN = 700;
+    const MAX = 2200;
+    const start = performance.now();
+    let target = 0.08;
+    let shown = 0;
+    let raf = 0;
+    let cancelled = false;
+    setIntro("loading");
+    window.__lenis?.stop();
+
+    const firstScreenImages = Array.from(document.querySelectorAll<HTMLImageElement>("main img")).filter(
+      (img) => img.getBoundingClientRect().top < window.innerHeight * 1.2
+    );
+    const tasks: Promise<unknown>[] = [
+      document.fonts?.ready ?? Promise.resolve(),
+      document.readyState === "complete" ? Promise.resolve() : new Promise((r) => window.addEventListener("load", r, { once: true })),
+      ...firstScreenImages.map((img) => (img.decode ? img.decode() : Promise.resolve()).catch(() => undefined)),
+    ];
+    const share = 0.92 / tasks.length;
+    tasks.forEach((t) => t.then(() => (target += share)));
+
+    const finish = async () => {
+      if (cancelled) return;
+      window.__lenis?.start();
+      await animate(el, { y: ["0%", "-101%"] }, { duration: 0.85, ease: EASE_IO });
+      if (cancelled) return;
+      loaderDone.current = true;
+      setIntro("false");
+    };
+
+    const tick = () => {
+      const t = performance.now() - start;
+      const goal = t >= MAX ? 1 : Math.min(target, t / MIN);
+      shown += (goal - shown) * 0.16;
+      if (goal - shown < 0.004) shown = goal;
+      if (count.current) count.current.textContent = String(Math.round(shown * 100));
+      if (bar.current) bar.current.style.transform = `scaleX(${shown})`;
+      if (shown >= 1) finish();
+      else raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(raf);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const navigate = useCallback(
     async (href: string) => {
       const path = href.split("?")[0];
-      if (href === pathname || busy.current) return;
+      if (href === pathname || busy.current || !loaderDone.current) return;
       if (reduce || !scope.current) {
         router.push(href as any);
         return;
       }
       busy.current = true;
-      setIntro(false);
       setLabel(LABELS[path] ?? "Sean-Lee Brits");
       window.__lenis?.stop();
       await animate(scope.current, { y: ["101%", "0%"] }, { duration: 0.6, ease: EASE_IO });
@@ -101,11 +162,15 @@ export function TransitionProvider({ children }: { children: React.ReactNode }) 
   return (
     <TransitionContext.Provider value={{ navigate }}>
       {children}
-      <div ref={scope} className="curtain" data-intro={intro ? "true" : "false"} aria-hidden>
+      <div ref={scope} className="curtain" data-intro={intro} aria-hidden>
         <div className="curtain-label">
           {label}
           <span className="accent">.</span>
         </div>
+        <span ref={count} className="curtain-count">
+          0
+        </span>
+        <span ref={bar} className="curtain-bar" />
       </div>
     </TransitionContext.Provider>
   );
