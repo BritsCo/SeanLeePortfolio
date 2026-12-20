@@ -6,6 +6,32 @@ const SITE_URL = "https://seanlee.britsco.com";
 const DESCRIPTION =
   "Sean-Lee Brits is a software developer in South Africa who builds mobile apps, web tools and the APIs behind them, from first idea to production.";
 
+// Structured data so search engines know this is a person's portfolio and who it belongs to.
+const JSON_LD = JSON.stringify({
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": `${SITE_URL}/#person`,
+      name: "Sean-Lee Brits",
+      jobTitle: "Software Developer",
+      url: SITE_URL,
+      image: `${SITE_URL}/og.jpg`,
+      worksFor: { "@type": "Organization", name: "Skydroids" },
+      address: { "@type": "PostalAddress", addressLocality: "Klerksdorp", addressRegion: "North West", addressCountry: "ZA" },
+      knowsAbout: ["Android", "React Native", "React", "TypeScript", "Node.js", "Spring Boot", ".NET", "GIS", "Offline-first apps"],
+      sameAs: ["https://www.linkedin.com/in/sean-lee-brits-5256bb185/", "https://github.com/SeanBritsDev"],
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      url: SITE_URL,
+      name: "Sean-Lee Brits, software developer",
+      author: { "@id": `${SITE_URL}/#person` },
+    },
+  ],
+});
+
 // Runs before first paint so the saved (or system) theme never flashes.
 const THEME_SCRIPT = `(function(){try{var s=localStorage.getItem('portfolio-theme');var d=s?s==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.theme=d?'dark':'light';}catch(e){document.documentElement.dataset.theme='light';}})();`;
 
@@ -38,6 +64,11 @@ export default function Root({ children }: PropsWithChildren) {
         <meta property="og:image:alt" content="Sean-Lee Brits, software developer" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:image" content={`${SITE_URL}/og.jpg`} />
+        <meta name="author" content="Sean-Lee Brits" />
+        <meta name="robots" content="index, follow, max-image-preview:large" />
+        <meta property="og:site_name" content="Sean-Lee Brits" />
+        <meta property="og:locale" content="en_ZA" />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON_LD }} />
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: MOTION_SCRIPT }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />

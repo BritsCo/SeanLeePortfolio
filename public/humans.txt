@@ -1,0 +1,10 @@
+/* TEAM */
+Developer: Sean-Lee Brits
+Site: https://seanlee.britsco.com
+GitHub: https://github.com/SeanBritsDev
+From: Klerksdorp, South Africa
+
+/* SITE */
+Built with: Expo (React), Motion, Lenis, Phosphor icons
+Font: Archivo
+Hosting: Cloudflare

@@ -74,6 +74,7 @@ export default function Contact() {
     <>
       <Head>
         <title>Contact | Sean-Lee Brits</title>
+        <link rel="canonical" href="https://seanlee.britsco.com/contact" />
       </Head>
       <section className="container page-head">
         <KineticName lines={["Contact"]} className="page-title" delay={0.9} />

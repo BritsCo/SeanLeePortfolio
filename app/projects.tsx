@@ -42,6 +42,7 @@ export default function Projects() {
     <>
       <Head>
         <title>Work | Sean-Lee Brits</title>
+        <link rel="canonical" href="https://seanlee.britsco.com/projects" />
       </Head>
       <section className="container page-head">
         <KineticName lines={["Work"]} className="page-title" delay={0.9} />

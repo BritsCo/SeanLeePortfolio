@@ -36,6 +36,7 @@ export default function About() {
     <>
       <Head>
         <title>About | Sean-Lee Brits</title>
+        <link rel="canonical" href="https://seanlee.britsco.com/about" />
       </Head>
       <section className="container page-head">
         <KineticName lines={["About"]} className="page-title" delay={0.9} />

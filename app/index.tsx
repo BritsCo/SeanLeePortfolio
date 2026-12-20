@@ -1,3 +1,4 @@
+import Head from "expo-router/head";
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import React, { useRef } from "react";
 import { FieldStory } from "../components/FieldStory";
@@ -209,6 +210,9 @@ export default function Home() {
   const featured = PROJECTS.filter((p) => p.featured);
   return (
     <>
+      <Head>
+        <link rel="canonical" href="https://seanlee.britsco.com/" />
+      </Head>
       <Hero />
       <Manifesto />
       <FieldStory />

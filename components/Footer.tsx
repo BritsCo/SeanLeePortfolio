@@ -1,3 +1,4 @@
+import Constants from "expo-constants";
 import { usePathname } from "expo-router";
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import React, { useRef } from "react";
@@ -5,6 +6,11 @@ import { PROFILE } from "../constants/content";
 import { ArrowUp, ArrowUpRight, Check, Copy, EnvelopeSimple, GithubLogo, LinkedinLogo } from "./Icon";
 import { Magnetic, Roll, SplitText } from "./motion";
 import { useCopy } from "./util";
+
+// Build info stamped in by app.config.js, so the footer always shows which version is live.
+const BUILD = (Constants.expoConfig?.extra ?? {}) as { version?: string; commit?: string; builtAt?: string };
+const VERSION = `v${(BUILD.version ?? "1.0.0").split(".").slice(0, 2).join(".")}`;
+const REPO = "https://github.com/BritsCo/SeanLeePortfolio";
 
 export function Footer() {
   const pathname = usePathname();
@@ -41,7 +47,19 @@ export function Footer() {
         )}
 
         <div className="footer-bar">
-          <span>{`© ${new Date().getFullYear()} ${PROFILE.name}. Built with Expo, Motion and Lenis.`}</span>
+          <span className="footer-meta">
+            <span>{`© ${new Date().getFullYear()} ${PROFILE.name}. Built with Expo, Motion and Lenis.`}</span>
+            <a
+              className="footer-version"
+              href={BUILD.commit ? `${REPO}/commit/${BUILD.commit}` : REPO}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={BUILD.builtAt ? `Built ${BUILD.builtAt}` : undefined}
+            >
+              {VERSION}
+              {BUILD.commit ? <span className="footer-commit">{BUILD.commit}</span> : null}
+            </a>
+          </span>
           <div className="footer-social">
             <a className="icon-btn" href={PROFILE.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub">
               <GithubLogo />
