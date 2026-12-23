@@ -6,7 +6,8 @@ const pkg = require("./package.json");
 function commit() {
   // Cloudflare's build sets the commit as an environment variable; locally, ask git.
   const fromEnv = process.env.WORKERS_CI_COMMIT_SHA || process.env.CF_PAGES_COMMIT_SHA;
-  if (fromEnv) return fromEnv.slice(0, 7);
+  // A build started by hand can report the branch name ("main") here, so only accept a real hash.
+  if (/^[0-9a-f]{7,40}$/i.test(fromEnv ?? "")) return fromEnv.slice(0, 7);
   try {
     return execSync("git rev-parse --short=7 HEAD", { stdio: ["ignore", "pipe", "ignore"] }).toString().trim();
   } catch {
