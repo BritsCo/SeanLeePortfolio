@@ -90,6 +90,7 @@ function Card({
                 <span>
                   {project.confidential && <LockSimple size={13} />}
                   {project.status}
+                  {project.adultsOnly && ", 18+"}
                 </span>
               </div>
               <h3 className="stack-title">{project.title}</h3>

@@ -13,6 +13,7 @@ import {
   Code,
   Crosshair,
   DeviceMobile,
+  EnvelopeSimple,
   GithubLogo,
   Info,
   Layout,
@@ -23,6 +24,7 @@ import {
 import { CountUp, Magnetic, Reveal, Roll, SplitText } from "../components/motion";
 import { A } from "../components/Transition";
 import { uri } from "../components/util";
+import { PROFILE } from "../constants/content";
 import { LEGACY_IDS, PROJECTS, getProject, type Project } from "../constants/projects";
 
 /** Vertical scroll drives a horizontal pan through the screenshots (desktop). */
@@ -58,7 +60,7 @@ function PhonePan({ project, onOpen }: { project: Project; onOpen: (i: number) =
     <section ref={ref} className="pan" style={{ height: pan ? `calc(100dvh + ${distance}px)` : undefined }}>
       {!desktop && (
         <div className="container pan-head">
-          <h2 className="t-h3">In the field</h2>
+          <h2 className="t-h3">{project.screensTitle ?? "In the field"}</h2>
           <p className="t-small">{`${shots.length} screens from the app. Swipe through, tap one to enlarge it.`}</p>
           {project.note && (
             <p className="note">
@@ -71,7 +73,7 @@ function PhonePan({ project, onOpen }: { project: Project; onOpen: (i: number) =
       <div className="pan-sticky">
         <motion.div ref={track} className="pan-track" style={{ x }}>
           <div className="pan-intro">
-            <h2 className="t-h3">In the field</h2>
+            <h2 className="t-h3">{project.screensTitle ?? "In the field"}</h2>
             <p className="t-small" style={{ marginTop: 12 }}>
               {`${shots.length} screens from the app. Select one to enlarge it.`}
             </p>
@@ -264,7 +266,7 @@ export default function ProjectDetail() {
               {project.category}
             </p>
           </Reveal>
-          <SplitText as="h1" className="page-title" text={project.title} onMount delay={1} stagger={0.08} />
+          <SplitText as="h1" className={project.title.split(" ").some((w) => w.length > 8) ? "page-title long-word" : "page-title"} text={project.title} onMount delay={1} stagger={0.08} />
         </div>
         <div className="page-intro">
           <SplitText as="p" className="t-lead" text={project.tagline} onMount delay={1.2} stagger={0.03} />
@@ -273,11 +275,19 @@ export default function ProjectDetail() {
               <Magnetic key={l.url}>
                 <a className={l.kind === "live" ? "btn" : "btn btn-ghost"} href={l.url} target="_blank" rel="noopener noreferrer">
                   {l.kind === "github" ? <GithubLogo className="icon" /> : <Layout className="icon" />}
-                  <Roll>{l.kind === "github" ? "View source" : "Visit live site"}</Roll>
+                  <Roll>{l.kind === "github" ? "View source" : project.adultsOnly ? "Visit live site (18+)" : "Visit live site"}</Roll>
                   <ArrowUpRight className="icon icon-arrow" />
                 </a>
               </Magnetic>
             ))}
+            {project.sourceOnRequest && (
+              <Magnetic>
+                <a className="btn btn-ghost" href={`mailto:${PROFILE.email}?subject=${encodeURIComponent(`${project.title} source code`)}`}>
+                  <EnvelopeSimple className="icon" />
+                  <Roll>Ask to see the code</Roll>
+                </a>
+              </Magnetic>
+            )}
             {project.confidential && (
               <span className="status">
                 <LockSimple size={16} />
@@ -286,6 +296,15 @@ export default function ProjectDetail() {
             )}
           </Reveal>
         </div>
+
+        {project.adultsOnly && (
+          <Reveal delay={1.4} y={16}>
+            <p className="note">
+              <span className="age-badge">18+</span>
+              <span>{project.adultsOnly}</span>
+            </p>
+          </Reveal>
+        )}
 
         <div className="facts">
           {facts.map((f, i) => (

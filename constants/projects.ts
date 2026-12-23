@@ -16,6 +16,10 @@ export type Project = {
   role: string;
   platform: string;
   confidential?: boolean;
+  /** Private repository, but the code can be shown to anyone who asks by email. */
+  sourceOnRequest?: boolean;
+  /** Set for adults-only projects. Shows an 18+ label in lists and this text on the case study. */
+  adultsOnly?: string;
   featured?: boolean;
   metrics?: { value: string; label: string }[];
   overview: string[];
@@ -26,6 +30,8 @@ export type Project = {
   links?: { label: string; url: string; kind: "live" | "github" }[];
   /** Portrait phone screenshots, shown in device frames. */
   screenshots?: any[];
+  /** Heading beside the screenshots. Defaults to "In the field". */
+  screensTitle?: string;
   /** Landscape image, shown in a browser frame / card cover. */
   cover?: any;
   coverFit?: "cover" | "contain";
@@ -185,6 +191,51 @@ export const PROJECTS: Project[] = [
     ],
     cover: require("../assets/images/filealchemy/frame.jpg"),
     coverBg: "#000000",
+  },
+  {
+    id: "lorebound",
+    title: "Lorebound",
+    category: "React Native",
+    status: "Live",
+    tagline: "Interactive stories told by an AI that runs entirely on your device.",
+    summary:
+      "An adults-only interactive story app where the AI storyteller runs on the player's own device, with no accounts and no server. Built around keeping a small model consistent over very long stories.",
+    role: "Sole developer",
+    platform: "Web (WebGPU), with Android & iOS builds",
+    sourceOnRequest: true,
+    adultsOnly:
+      "Lorebound is for adults only. It runs unrestricted AI models, so stories can include explicit sexual, violent and vulgar content. The screenshots here are from its family-friendly tutorial.",
+    featured: true,
+    metrics: [
+      { value: "0", label: "Servers involved" },
+      { value: "200+", label: "Turns in a soak test" },
+    ],
+    overview: [
+      "Lorebound is an interactive story app in the spirit of AI Dungeon. You build a world and its characters, then play the main character while an AI narrates everything around you.",
+      "The AI runs on the player's device: through WebGPU in the browser, and llama.cpp in the native builds. You download a model once, then play offline. There are no accounts, and stories are never uploaded.",
+    ],
+    challenge:
+      "A model small enough to run on a phone or in a browser tab only sees a few thousand words at a time, and it forgets, contradicts itself and speaks for the player. Keeping a story straight for hundreds of turns had to be solved in code, not left to the model.",
+    built: [
+      "On-device AI on two runtimes: WebLLM on WebGPU for the web, llama.cpp for Android and iOS",
+      "A long-term memory that picks which facts, promises and injuries matter to the current scene, and never trims the key ones",
+      "An inventory that only accepts a model's changes when the story text backs them up",
+      "Checks on every reply before it's shown, so the narrator can't speak, act or decide for the player",
+      "Planned plots the narrator can't spoil, because it only ever sees the current beat",
+      "Dice checks rolled by the app rather than the AI, and read-aloud voices for each character",
+      "A soak-test harness that plays 200+ turn stories and asks about details planted 100 or more turns earlier",
+    ],
+    stack: ["React Native", "Expo", "TypeScript", "WebGPU", "WebLLM", "llama.cpp", "On-device AI"],
+    links: [{ label: "Visit live site", url: "https://lore-bound.netlify.app/", kind: "live" }],
+    screensTitle: "Inside the app",
+    screenshots: [
+      require("../assets/images/lorebound/opening.jpg"),
+      require("../assets/images/lorebound/dialogue.jpg"),
+      require("../assets/images/lorebound/memory.jpg"),
+      require("../assets/images/lorebound/story.jpg"),
+      require("../assets/images/lorebound/world.jpg"),
+      require("../assets/images/lorebound/age-gate.jpg"),
+    ],
   },
   {
     id: "custom-forms",

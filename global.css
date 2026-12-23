@@ -1593,6 +1593,10 @@ a.repo:hover {
   line-height: 0.84;
   margin-left: -0.04em;
 }
+/* A single word of 9+ letters can't wrap, so it is sized to fit the container. */
+.page-title.long-word {
+  font-size: min(14vw, 200px);
+}
 .page-intro {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -1914,6 +1918,19 @@ a.repo:hover {
   color: var(--muted);
   font-size: 15px;
   line-height: 1.55;
+}
+.note:has(.age-badge) {
+  grid-template-columns: auto 1fr;
+  max-width: 72ch;
+  margin-top: 32px;
+}
+.age-badge {
+  align-self: start;
+  padding: 1px 10px;
+  border-radius: 999px;
+  border: 1.5px solid var(--accent);
+  color: var(--ink);
+  font-weight: 700;
 }
 .next {
   display: block;

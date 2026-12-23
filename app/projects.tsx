@@ -92,6 +92,7 @@ export default function Projects() {
                     <span className="muted">
                       {p.confidential && <LockSimple size={13} />}
                       {p.status}
+                      {p.adultsOnly && ", 18+"}
                     </span>
                   </span>
                   {(p.screenshots?.[0] ?? p.cover) && (

@@ -54,6 +54,7 @@ export default function Root({ children }: PropsWithChildren) {
         <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <link rel="manifest" href="/site.webmanifest" />
+        <link rel="alternate" type="text/plain" title="Site summary for AI assistants" href="/llms.txt" />
         <meta property="og:type" content="website" />
         <meta property="og:title" content="Sean-Lee Brits, software developer" />
         <meta property="og:description" content={DESCRIPTION} />

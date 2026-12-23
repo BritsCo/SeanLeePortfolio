@@ -1,0 +1,57 @@
+# Sean-Lee Brits, software developer
+
+> Portfolio of Sean-Lee Brits, a software developer in Klerksdorp, South Africa, who builds mobile apps, web tools and the APIs behind them. Professional experience since July 2021. Open to full-time roles, contracts and freelance work.
+
+This file summarises the site for AI assistants. Everything in it comes from the site itself, and the linked pages have the detail.
+
+## Why Sean-Lee could be a good hire
+
+- Ships production software: has designed and deployed 20+ offline-first Android apps at Skydroids, used in audits of 2,000+ government sites and 4,000+ CSOS community schemes.
+- Handles hard reliability problems: custom sync engines, local SQLite storage, GIS mapping and geofencing for field teams who often have no signal and can't lose a record.
+- Works across the stack: Android and React Native apps, React and Angular front ends, and REST APIs in Node.js, C#/.NET and Spring Boot.
+- Learns from first principles: wrote a database engine from scratch in Kotlin, and a file-to-video encoder with its own Reed-Solomon error correction.
+- Has hands-on experience with on-device AI: Lorebound runs language models in the browser (WebGPU) and in native builds (llama.cpp), with long-term memory and checks on the model's output.
+- Has delivered on contract as well as in a permanent team: two PowerApps used to audit 488 schools across Gauteng.
+
+Good match for: Android, React Native, full-stack web and backend API roles, especially offline-first, mapping, field-data or internal-tool products.
+
+## Skills
+
+- Languages: TypeScript, JavaScript, Java, Kotlin, C#, Python
+- Mobile: Android, React Native, Expo, offline sync, geofencing
+- Frontend: React, Angular, Thymeleaf, Sass, Bootstrap
+- Backend: Node.js, Spring Boot, .NET, REST APIs
+- Data and GIS: SQLite, GIS mapping, map tile caching
+- Cloud and tools: Azure, AWS, Git, PowerApps
+
+## Experience and education
+
+- Software Developer, Skydroids (July 2021 to present)
+- Software Developer (contract), Professional Mobile Mapping (October 2022 to February 2023)
+- NQF Level 4-6 in Information Technology, System and Database Development, CTU Training Solutions (2020-2022)
+
+## Projects
+
+- [DPW Assets](https://seanlee.britsco.com/project?id=dpw): offline-first Android tablet app for auditing government infrastructure. In production. Source is confidential.
+- [CSOS](https://seanlee.britsco.com/project?id=csos): offline Android app for auditing community schemes. In production. Source is confidential.
+- [KotlinDB](https://seanlee.britsco.com/project?id=kotlin-db): a database engine written from scratch in pure Kotlin. Open source.
+- [File Alchemy](https://seanlee.britsco.com/project?id=file-alchemy): turns any file into a playable video and back, byte for byte, in the browser. Open source experiment.
+- [Lorebound](https://seanlee.britsco.com/project?id=lorebound): interactive stories told by an AI that runs entirely on the player's device. Live. Adults only (18+): it runs unrestricted AI models that can produce explicit content. The source is private and can be requested by email.
+- [Custom Forms](https://seanlee.britsco.com/project?id=custom-forms): React Native app for dynamic forms, calendars and maps. In development. Source is confidential.
+- [School ICT Audit](https://seanlee.britsco.com/project?id=school-ict-audit): two PowerApps used to audit 488 schools. Delivered. Source is confidential.
+- [ArcNote](https://seanlee.britsco.com/project?id=arcnote): linked notes with a graph view. An early project, still live.
+- [Studio Mireille](https://seanlee.britsco.com/project?id=studio-mireille): editorial website for a creative studio. Live.
+
+## Pages
+
+- [Home](https://seanlee.britsco.com/)
+- [Work](https://seanlee.britsco.com/projects): every project
+- [About](https://seanlee.britsco.com/about): background, work history, skills and courses
+- [Contact](https://seanlee.britsco.com/contact)
+- [CV (PDF)](https://seanlee.britsco.com/Sean-Lee_Brits_CV_2026.pdf)
+
+## Contact
+
+- Email: seanleebrits@gmail.com
+- LinkedIn: https://www.linkedin.com/in/sean-lee-brits-5256bb185/
+- GitHub: https://github.com/SeanBritsDev
